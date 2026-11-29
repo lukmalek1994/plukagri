@@ -115,6 +115,7 @@ Dane pobiera **GitHub Actions** (`.github/workflows/rynek.yml`, skrypt `scripts/
 
 - **Pierwsze uruchomienie / ręczne odświeżenie:** GitHub → **Actions** → „Dane rynkowe (zakładka Informacje)” → **Run workflow**.
 - Gdy któreś źródło nie zadziała, w zakładce (sekcja „Źródła danych”) widać, które, a w jego miejscu zostają dane z ostatniego udanego pobrania.
+- **Przegląd tygodniowy** (`dane/tydzien.json`): raz w tygodniu (poniedziałek rano) zaplanowane zadanie Claude przegląda CME FedWatch, oczekiwania wobec RPP i EBC oraz konsensus ekonomistów i zapisuje krótkie podsumowanie ze źródłami. Format pliku: `data`, `komentarz` (lista zdań), `fed` (`opis`, `posiedzenia`: `data`, `obnizka`, `bez_zmian`, `podwyzka` jako ułamki 0–1, `zrodlo`), `rpp` (`opis`, `posiedzenia`: `data`, `oczekiwanie`, `fra`: `kontrakt`, `wartosc`, `konsensus`, `zrodlo`), `ebc` (`opis`, `konsensus`, `zrodlo`), `zrodla` (`tytul`, `url`).
 - **Terminy posiedzeń** są wpisane na początku `scripts/rynek.py` (słownik `POSIEDZENIA`). Gdy RPP opublikuje harmonogram na nowy rok, skrypt spróbuje go odczytać ze strony NBP sam; FOMC i EBC trzeba dopisać ręcznie.
 
 ## Jak to działa na co dzień
