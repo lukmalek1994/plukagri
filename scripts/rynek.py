@@ -156,7 +156,7 @@ def stooq(sym, od=OD_HIST):
                         pts.append([r[0], v])
             if pts:
                 return pts
-            last = RuntimeError(f'stooq {sym}: brak danych ({txt[:60].strip()!r})')
+            last = RuntimeError(f'stooq {sym}: serwis zwrócił stronę zamiast danych CSV')
         except Exception as e:  # noqa: BLE001
             last = e
     raise last
@@ -179,6 +179,24 @@ def ecb(klucz, od=OD_HIST):
     if not pts:
         raise RuntimeError(f'ECB {klucz}: brak danych')
     return sorted(pts)
+
+
+def ecb_hicp(kraj, kod):
+    """HICP r/r: od lutego 2026 ECB publikuje nowy zbiór HICP (ECOICOP 2); stary ICP kończy się na grudniu 2025."""
+    try:
+        nowy = ecb(f'HICP/M.{kraj}.N.{kod}.4D0.ANR')
+    except Exception as e:  # noqa: BLE001
+        log('HICP', kraj, kod, e)
+        nowy = []
+    try:
+        stary = ecb(f'ICP/M.{kraj}.N.{kod}.4.ANR')
+    except Exception:  # noqa: BLE001
+        stary = []
+    m = {d: v for d, v in stary}
+    m.update({d: v for d, v in nowy})
+    if not m:
+        raise RuntimeError(f'HICP {kraj} {kod}: brak danych')
+    return sorted([d, v] for d, v in m.items())
 
 
 # ---------------------------------------------------------------------------
@@ -487,9 +505,9 @@ def inflacja():
     bledy = []
     for k, kod in (('PL', 'PL'), ('EA', 'U2')):
         try:
-            x = {'opis': 'HICP (Eurostat)', 'cpi': ecb(f'ICP/M.{kod}.N.000000.4.ANR')}
+            x = {'opis': 'HICP (Eurostat)', 'cpi': ecb_hicp(kod, '000000')}
             try:
-                x['bazowa'] = ecb(f'ICP/M.{kod}.N.XEF000.4.ANR')
+                x['bazowa'] = ecb_hicp(kod, 'XEF000')
             except Exception as e:  # noqa: BLE001
                 log('bazowa', k, e)
             out[k] = x

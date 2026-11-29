@@ -92,7 +92,12 @@ function rynekKomentarz(D) {
       t += ` Najbliższe FOMC ${rData(p0.data)}: ${szansa}.`;
       if (Math.abs(pk.zmiana_od_dzis_pb) >= 5) t += ` Do ${rData(pk.data)} rynek wycenia łącznie ${pk.zmiana_od_dzis_pb < 0 ? 'obniżki' : 'podwyżki'} o ok. ${Math.abs(Math.round(pk.zmiana_od_dzis_pb))} pb (≈ ${Math.abs(pk.zmiana_od_dzis_pb / 25).toFixed(1).replace('.', ',')} ruchu po 25 pb).`;
       else t += ` Do ${rData(pk.data)} rynek nie wycenia wyraźnych zmian.`;
-    } else { const r = nast('FOMC'); if (r) t += ` Najbliższe posiedzenie FOMC: ${rData(r.data)} (${rDniTxt(rDni(r.data))}).`; }
+    } else {
+      const r = nast('FOMC'); if (r) t += ` Najbliższe posiedzenie FOMC: ${rData(r.data)} (${rDniTxt(rDni(r.data))}).`;
+      const B = (U && U.bony) || [], b6 = B.find(x => x.horyzont === '6M'), b12 = B.find(x => x.horyzont === '1R');
+      const bb = b12 || b6;
+      if (bb) t += Math.abs(bb.roznica_pb) < 15 ? ` Rentowności bonów skarbowych są blisko obecnej stopy – rynek nie wycenia wyraźnych zmian.` : ` Rentowność bonów ${bb.horyzont === '1R' ? 'rocznych' : '6-miesięcznych'} jest ${Math.abs(bb.roznica_pb)} pb ${bb.roznica_pb > 0 ? 'powyżej' : 'poniżej'} stopy efektywnej – rynek wycenia raczej ${bb.roznica_pb > 0 ? 'podwyżki' : 'obniżki'} stóp w tym horyzoncie (przybliżenie).`;
+    }
     out.push(t);
   }
   const ip = inf.PL && rLast(inf.PL.cpi), iu = inf.US && rLast(inf.US.cpi);
@@ -159,7 +164,7 @@ function vRynek() {
     ...(P.PL5Y != null ? [{ n: 'Obligacje 5-letnie', v: P.PL5Y, d: P.PL5Y_minus_ref_pb, o: '' }] : []),
   ];
   const plCard = `<div class="card"><h3>Oczekiwania rynku – RPP (Polska)<span class="sp"></span><small>${esc(P.metoda || '')}</small></h3>
-    ${plRows.length ? table([{ h: 'Wskaźnik', f: r => `<b>${esc(r.n)}</b>${r.o ? `<div class="mut" style="font-size:11.5px">${esc(r.o)}</div>` : ''}` }, { h: 'Poziom', n: 1, f: r => rPr(r.v) }, { h: 'Różnica', n: 1, f: r => r.d == null ? '–' : rPb(r.d) }], plRows) : '<div class="empty">Brak danych</div>'}
+    ${plRows.length ? table([{ h: 'Wskaźnik', f: r => `<b>${esc(r.n)}</b>${r.o ? `<div class="mut" style="font-size:11.5px">${esc(r.o)}</div>` : ''}` }, { h: 'Poziom', n: 1, f: r => rPr(r.v) }, { h: 'Różnica', n: 1, f: r => r.d == null ? '–' : rPb(r.d) }], plRows) : `<div class="empty">Brak automatycznych danych o oczekiwaniach dla Polski – darmowe źródła stawek WIBOR i rentowności polskich obligacji (Stooq) nie udostępniają danych serwerom GitHuba.${pl ? `<br>Stopa referencyjna NBP: <b>${rPr(pl.wartosc)}</b>${nast('RPP') ? `, najbliższa decyzja ${rData(nast('RPP').data)}` : ''}.` : ''}</div>`}
     <div class="mut" style="font-size:12px;margin-top:8px">Dokładne oczekiwania dla Polski wylicza się z kontraktów FRA, które nie mają darmowego źródła danych. Tutaj przybliżenie: WIBOR zwykle jest o stały odstęp wyżej od stopy NBP, więc jego zmiany w czasie i rentowności krótkich obligacji pokazują kierunek, którego spodziewa się rynek.</div></div>`;
 
   /* 2 + 8. kalendarz */
