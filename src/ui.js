@@ -76,7 +76,7 @@ function renderNav() {
   const nFin = (S.finanse || []).filter(f => !f.plikId).length;
   const nMon = typeof monDobry === 'function' && MON.stan ? MON.stan.filter(x => monDobry(x.stan)).length : 0;
   $('#nav').innerHTML = `
-    ${it('kokpit', '◧', 'Kokpit')}${it('portfel', '▤', 'Portfel – pozycje')}
+    ${it('kokpit', '◧', 'Kokpit')}${it('portfel', '▤', 'Portfel – pozycje')}${it('rynek', 'ⓘ', 'Informacje rynkowe')}
     ${sec('konta', 'Konta i strategie', ['konto', 'strategia'], `${tree}
       ${sieroty.length ? `<div class="nav-h">Strategie bez konta</div>${sieroty.map(stLink).join('')}` : ''}
       <a class="add" onclick="editKonto()"><span class="ic">＋</span>Dodaj konto</a><a class="add" onclick="editStrategia()"><span class="ic">＋</span>Dodaj strategię</a>`)}
@@ -121,7 +121,7 @@ function render() {
   C = calc(S, calcOpts());
   renderNav(); renderSyncBadge(); renderFxBadge();
   const V = { kokpit: vKokpit, portfel: vPortfel, strategia: vStrategia, konto: vKonto, transakcje: vTransakcje, dywidendy: vDywidendy, wplaty: vWplaty,
-    podatki: vPodatki, inflacja: vInflacja, waluta: vWaluta, porownanie: vPorownanie, koszty: vKoszty, dochod: vDochod, symulator: vSymulator, fire: vFire, mapa: vMapa, import: vImport, alerty: vAlerty, monitor: vMonitor, finanse: vFinanse, dokumenty: vDokumenty, paragony: vParagony, instrumenty: vInstrumenty, ustawienia: vUstawienia }[ROUTE] || vKokpit;
+    podatki: vPodatki, inflacja: vInflacja, waluta: vWaluta, porownanie: vPorownanie, koszty: vKoszty, dochod: vDochod, symulator: vSymulator, fire: vFire, mapa: vMapa, import: vImport, alerty: vAlerty, monitor: vMonitor, finanse: vFinanse, dokumenty: vDokumenty, paragony: vParagony, instrumenty: vInstrumenty, ustawienia: vUstawienia, rynek: vRynek }[ROUTE] || vKokpit;
   const [title, sub, body, actions] = V();
   $('#title').innerHTML = `${esc(title)}<small>${sub || ''}</small>`;
   $('#topActions').innerHTML = walutaSeg() + (actions || `<button class="btn" onclick="editTransakcja()">＋ Transakcja</button>`);

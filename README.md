@@ -101,6 +101,22 @@ Zakładka **Planowanie → Monitor sklepów** pilnuje polskich sklepów z metala
 - Powiadomienia: push przez darmową aplikację **ntfy** (zasubskrybuj temat pokazany w aplikacji) i/lub e-mail. Każda zmiana stanu na „dostępny” (opcjonalnie „przedsprzedaż” / „na zamówienie”) daje jedno powiadomienie.
 - Chińska Panda od 2016 r. ma 30 g, nie 1 oz – domyślny filtr szuka „panda” + „2026” i pomija złote, kolorowane i inne roczniki.
 
+## Informacje rynkowe (stopy procentowe, oczekiwania, inflacja)
+
+Zakładka **Informacje rynkowe** (w menu pod „Portfel – pozycje”) pokazuje:
+
+- obecne stopy NBP, Fed i EBC oraz terminy najbliższych posiedzeń,
+- oczekiwania rynku: dla Fed szanse na obniżkę lub podwyżkę na każdym posiedzeniu (z kontraktów Fed Funds, metodą jak w CME FedWatch), dla RPP przybliżenie z WIBOR i rentowności obligacji,
+- inflację (Polska, USA, strefa euro), rentowności obligacji 2- i 10-letnich, kursy USD/PLN i EUR/PLN,
+- kalendarz najbliższych decyzji i odczytów danych, automatyczne podsumowanie,
+- wpływ zmian stóp i inflacji na Twoje obligacje skarbowe (ROR/DOR – stopa NBP, COI/EDO/ROS/ROD – inflacja).
+
+Dane pobiera **GitHub Actions** (`.github/workflows/rynek.yml`, skrypt `scripts/rynek.py`) dwa razy dziennie i zapisuje w `dane/rynek.json`. Ten plik zawiera tylko publiczne dane rynkowe, nic z Twojego portfela. Aplikacja tylko go odczytuje.
+
+- **Pierwsze uruchomienie / ręczne odświeżenie:** GitHub → **Actions** → „Dane rynkowe (zakładka Informacje)” → **Run workflow**.
+- Gdy któreś źródło nie zadziała, w zakładce (sekcja „Źródła danych”) widać, które, a w jego miejscu zostają dane z ostatniego udanego pobrania.
+- **Terminy posiedzeń** są wpisane na początku `scripts/rynek.py` (słownik `POSIEDZENIA`). Gdy RPP opublikuje harmonogram na nowy rok, skrypt spróbuje go odczytać ze strony NBP sam; FOMC i EBC trzeba dopisać ręcznie.
+
 ## Jak to działa na co dzień
 
 - **Zapis:** każda zmiana w aplikacji trafia do arkusza w ciągu 1–2 sekund. Stan widać w plakietce u góry („Zapisano w Google Sheets ✓”).

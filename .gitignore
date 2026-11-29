@@ -3,3 +3,5 @@
 *.csv
 *.xlsx
 dist/
+# dane rynkowe pobierane przez GitHub Actions (publiczne, bez danych portfela)
+!dane/rynek.json
