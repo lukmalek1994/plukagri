@@ -57,18 +57,26 @@ def log(*a):
     print(*a, file=sys.stderr, flush=True)
 
 
-def get(url, tries=3, accept=None):
+def get(url, tries=2, accept=None, timeout=20):
     last = None
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': accept or '*/*',
                                                        'Accept-Language': 'pl,en;q=0.8'})
-            with urllib.request.urlopen(req, timeout=40) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read().decode('utf-8', 'replace')
         except Exception as e:  # noqa: BLE001
             last = e
-            time.sleep(2 + 3 * i)
+            if i + 1 < tries:
+                time.sleep(2 + 3 * i)
     raise RuntimeError(f'{url.split("?")[0]}: {last}')
+
+
+def post_json(url, body, timeout=30):
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={
+        'User-Agent': UA, 'Content-Type': 'application/json', 'Accept': 'application/json'})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode('utf-8', 'replace'))
 
 
 def zrodlo(nazwa):
@@ -119,25 +127,6 @@ def co_n(points, n):
     return out
 
 
-# ---------------------------------------------------------------------------
-# FRED (bez klucza – plik CSV z wykresu)
-# ---------------------------------------------------------------------------
-def fred(sid, od=OD_HIST):
-    txt = get(f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}&cosd={od}')
-    rows = list(csv.reader(io.StringIO(txt)))
-    if not rows or len(rows[0]) < 2:
-        raise RuntimeError(f'FRED {sid}: nieoczekiwany format')
-    pts = []
-    for r in rows[1:]:
-        if len(r) >= 2:
-            v = num(r[1])
-            if v is not None and re.match(r'\d{4}-\d\d-\d\d', r[0]):
-                pts.append([r[0], v])
-    if not pts:
-        raise RuntimeError(f'FRED {sid}: brak danych')
-    return pts
-
-
 def rr(index_pts):
     """Miesięczny indeks cen -> inflacja r/r w % [[YYYY-MM, v]]."""
     m = {d[:7]: v for d, v in index_pts}
@@ -157,7 +146,7 @@ def stooq(sym, od=OD_HIST):
     last = None
     for host in ('stooq.pl', 'stooq.com'):
         try:
-            txt = get(f'https://{host}/q/d/l/?s={sym}&i=d&d1={od.replace("-", "")}', tries=2)
+            txt = get(f'https://{host}/q/d/l/?s={sym}&i=d&d1={od.replace("-", "")}', tries=1)
             rows = list(csv.reader(io.StringIO(txt)))
             pts = []
             for r in rows[1:]:
@@ -172,6 +161,73 @@ def stooq(sym, od=OD_HIST):
             last = e
     raise last
 
+
+
+# ---------------------------------------------------------------------------
+# ECB Data Portal (stopy EBC, HICP, rentowności długoterminowe)
+# ---------------------------------------------------------------------------
+def ecb(klucz, od=OD_HIST):
+    flow, ser = klucz.split('/', 1)
+    txt = get(f'https://data-api.ecb.europa.eu/service/data/{flow}/{ser}?format=csvdata&startPeriod={od[:7]}',
+              timeout=40)
+    pts = []
+    for r in csv.DictReader(io.StringIO(txt)):
+        v = num(r.get('OBS_VALUE'))
+        d = r.get('TIME_PERIOD') or ''
+        if v is not None and re.match(r'\d{4}-\d\d', d):
+            pts.append([d, v])
+    if not pts:
+        raise RuntimeError(f'ECB {klucz}: brak danych')
+    return sorted(pts)
+
+
+# ---------------------------------------------------------------------------
+# US Treasury – dzienne rentowności (krzywa)
+# ---------------------------------------------------------------------------
+def treasury(od):
+    out = {}
+    for rok in range(int(od[:4]), TODAY.year + 1):
+        txt = get('https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/'
+                  f'{rok}/all?type=daily_treasury_yield_curve&field_tdr_date_value={rok}&page&_format=csv', timeout=40)
+        for r in csv.DictReader(io.StringIO(txt)):
+            m = re.match(r'(\d\d)/(\d\d)/(\d{4})', r.get('Date', ''))
+            if not m:
+                continue
+            d = f'{m.group(3)}-{m.group(1)}-{m.group(2)}'
+            for k, v in r.items():
+                x = num(v)
+                if k != 'Date' and x is not None:
+                    out.setdefault(k.strip(), []).append([d, x])
+    if not out:
+        raise RuntimeError('Treasury: brak danych')
+    return {k: sorted(v) for k, v in out.items() if v}
+
+
+_TREASURY = {}
+
+
+def treasury_cache():
+    if 'err' in _TREASURY:
+        raise RuntimeError(_TREASURY['err'])
+    if not _TREASURY:
+        try:
+            _TREASURY.update(treasury((TODAY - dt.timedelta(days=3 * 365)).isoformat()))
+        except Exception as e:  # noqa: BLE001
+            _TREASURY['err'] = str(e)
+            raise
+    return _TREASURY
+
+
+# ---------------------------------------------------------------------------
+# NY Fed – stopa efektywna i przedział docelowy Fed
+# ---------------------------------------------------------------------------
+def nyfed_effr(od=OD_HIST):
+    j = json.loads(get(f'https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?startDate={od}&endDate={TODAY}',
+                       accept='application/json', timeout=40))
+    rows = sorted(j.get('refRates', []), key=lambda r: r['effectiveDate'])
+    if not rows:
+        raise RuntimeError('NY Fed: brak danych')
+    return rows
 
 # ---------------------------------------------------------------------------
 # 1. Stopy procentowe
@@ -221,29 +277,30 @@ def stopy_pl():
     }
 
 
-@zrodlo('FRED – stopy Fed')
+@zrodlo('NY Fed – stopy Fed')
 def stopy_us():
-    gora, dol = fred('DFEDTARU'), fred('DFEDTARL')
-    effr = None
-    try:
-        effr = fred('DFF', (TODAY - dt.timedelta(days=40)).isoformat())
-    except Exception as e:  # noqa: BLE001
-        log('DFF:', e)
+    rows = nyfed_effr()
+    gora = [[r['effectiveDate'], float(r['targetRateTo'])] for r in rows if r.get('targetRateTo') is not None]
+    last = rows[-1]
     h = zmiany(gora)
-    zm = [p for p in h[:-1]] if len(h) > 1 and h[-1][1] == h[-2][1] else h
-    od = zm[-1][0] if zm else gora[-1][0]
+    zm = h[:-1] if len(h) > 1 and h[-1][1] == h[-2][1] else h
+    od = zm[-1][0]
     prev = [v for d, v in zm if d < od]
     return {
-        'nazwa': 'Stopa Fed (górna granica przedziału)', 'gora': gora[-1][1], 'dol': dol[-1][1],
-        'wartosc': gora[-1][1], 'od': od, 'poprzednia': prev[-1] if prev else None,
-        'efektywna': effr[-1][1] if effr else None, 'efektywna_data': effr[-1][0] if effr else None,
+        'nazwa': 'Stopa Fed (górna granica przedziału)', 'gora': float(last['targetRateTo']),
+        'dol': float(last['targetRateFrom']), 'wartosc': float(last['targetRateTo']), 'od': od,
+        'poprzednia': prev[-1] if prev else None,
+        'efektywna': float(last['percentRate']), 'efektywna_data': last['effectiveDate'],
         'historia': h,
     }
 
 
-@zrodlo('FRED – stopy EBC')
+@zrodlo('ECB – stopa depozytowa')
 def stopy_ea():
-    s = fred('ECBDFR')
+    try:
+        s = ecb('FM/B.U2.EUR.4F.KR.DFR.LEV')
+    except Exception:  # noqa: BLE001
+        s = ecb('FM/D.U2.EUR.4F.KR.DFR.LEV')
     h = zmiany(s)
     zm = h[:-1] if len(h) > 1 and h[-1][1] == h[-2][1] else h
     od = zm[-1][0]
@@ -301,7 +358,7 @@ def yahoo_cena(sym):
     for host in ('query1', 'query2'):
         try:
             j = json.loads(get(f'https://{host}.finance.yahoo.com/v8/finance/chart/{sym}?range=5d&interval=1d',
-                               tries=2, accept='application/json'))
+                               tries=1, accept='application/json'))
             meta = j['chart']['result'][0]['meta']
             p = meta.get('regularMarketPrice')
             if p:
@@ -325,13 +382,16 @@ def fed_futures(us):
         m += 1
         if m > 12:
             y, m = y + 1, 1
-    avg = {}
+    avg, bledy = {}, 0
     for (y, m) in mies:
         sym = f'ZQ{KODY_MIES[m - 1]}{str(y)[2:]}.CBT'
         try:
             avg[(y, m)] = 100 - yahoo_cena(sym)
         except Exception as e:  # noqa: BLE001
             log(sym, e)
+            bledy += 1
+            if bledy >= 3 and len(avg) < 2:
+                raise RuntimeError(f'Yahoo nie odpowiada ({e})')
     if len(avg) < 4:
         raise RuntimeError(f'za mało notowań kontraktów ({len(avg)})')
     meet = {}
@@ -374,17 +434,20 @@ def fed_futures(us):
             'stopa_bazowa': effr, 'posiedzenia': wyniki}
 
 
-@zrodlo('FRED – bony skarbowe USA')
+@zrodlo('US Treasury – bony skarbowe')
 def fed_bony(us):
-    """Zapasowo: rentowności bonów skarbowych 1M–1R vs bieżąca stopa efektywna (przybliżenie)."""
+    """Zapasowo/porównawczo: rentowności bonów skarbowych 1M–1R vs bieżąca stopa efektywna (przybliżenie)."""
     effr = us.get('efektywna') if us else None
     if not effr:
         raise RuntimeError('brak bieżącej stopy efektywnej')
-    od = (TODAY - dt.timedelta(days=20)).isoformat()
+    T = treasury_cache()
     out = []
-    for h, sid in (('1M', 'DGS1MO'), ('3M', 'DGS3MO'), ('6M', 'DGS6MO'), ('1R', 'DGS1')):
-        v = fred(sid, od)[-1][1]
-        out.append({'horyzont': h, 'rentownosc': v, 'roznica_pb': round((v - effr) * 100)})
+    for h, k in (('1M', '1 Mo'), ('3M', '3 Mo'), ('6M', '6 Mo'), ('1R', '1 Yr')):
+        if T.get(k):
+            v = T[k][-1][1]
+            out.append({'horyzont': h, 'rentownosc': v, 'roznica_pb': round((v - effr) * 100)})
+    if not out:
+        raise RuntimeError('brak rentowności bonów')
     return out
 
 
@@ -418,27 +481,42 @@ def oczekiwania_pl(pl, rent):
 # ---------------------------------------------------------------------------
 # 4. Inflacja
 # ---------------------------------------------------------------------------
-@zrodlo('FRED – inflacja')
+@zrodlo('Inflacja (ECB HICP, BLS CPI)')
 def inflacja():
-    od = '2018-01-01'
     out = {'cele': {'PL': 2.5, 'US': 2.0, 'EA': 2.0}}
-    seria = {
-        'PL': ('CP0000PLM086NEST', '00XEFDPLM086NEST', 'HICP (Eurostat)'),
-        'US': ('CPIAUCSL', 'CPILFESL', 'CPI-U (BLS)'),
-        'EA': ('CP0000EZ19M086NEST', '00XEFDEZ19M086NEST', 'HICP (Eurostat)'),
-    }
     bledy = []
-    for k, (h, c, opis) in seria.items():
+    for k, kod in (('PL', 'PL'), ('EA', 'U2')):
         try:
-            x = {'opis': opis, 'cpi': [p for p in rr(fred(h, od)) if p[0] >= OD_HIST[:7]]}
+            x = {'opis': 'HICP (Eurostat)', 'cpi': ecb(f'ICP/M.{kod}.N.000000.4.ANR')}
             try:
-                x['bazowa'] = [p for p in rr(fred(c, od)) if p[0] >= OD_HIST[:7]]
+                x['bazowa'] = ecb(f'ICP/M.{kod}.N.XEF000.4.ANR')
             except Exception as e:  # noqa: BLE001
                 log('bazowa', k, e)
             out[k] = x
         except Exception as e:  # noqa: BLE001
             bledy.append(f'{k}: {e}')
-    if bledy and len(bledy) == 3:
+    try:
+        j = post_json('https://api.bls.gov/publicAPI/v1/timeseries/data/',
+                      {'seriesid': ['CUUR0000SA0', 'CUUR0000SA0L1E'], 'startyear': str(TODAY.year - 8),
+                       'endyear': str(TODAY.year)})
+        if j.get('status') != 'REQUEST_SUCCEEDED':
+            raise RuntimeError(str(j.get('message'))[:150])
+        ser = {}
+        for sr in j['Results']['series']:
+            pts = [[f"{d['year']}-{d['period'][1:]}-01", num(d['value'])] for d in sr['data']
+                   if re.match(r'M(0[1-9]|1[0-2])$', d['period']) and num(d['value']) is not None]
+            ser[sr['seriesID']] = rr(sorted(pts))
+        out['US'] = {'opis': 'CPI-U (BLS)', 'cpi': [p for p in ser.get('CUUR0000SA0', []) if p[0] >= OD_HIST[:7]]}
+        if ser.get('CUUR0000SA0L1E'):
+            out['US']['bazowa'] = [p for p in ser['CUUR0000SA0L1E'] if p[0] >= OD_HIST[:7]]
+        if not out['US']['cpi']:
+            raise RuntimeError('brak danych CPI')
+    except Exception as e:  # noqa: BLE001
+        out.pop('US', None)
+        bledy.append(f'US: {e}')
+    if bledy:
+        ZRODLA['Inflacja – braki'] = '; '.join(bledy)[:300]
+    if not any(k in out for k in ('PL', 'US', 'EA')):
         raise RuntimeError('; '.join(bledy))
     return out
 
@@ -450,22 +528,24 @@ def inflacja():
 def rentownosci():
     od = (TODAY - dt.timedelta(days=3 * 365)).isoformat()
     out, bledy = {}, []
-    for k, sid in (('US2Y', 'DGS2'), ('US10Y', 'DGS10')):
-        try:
-            out[k] = co_n(fred(sid, od), 2)
-        except Exception as e:  # noqa: BLE001
-            bledy.append(f'{k}: {e}')
+    try:
+        T = treasury_cache()
+        for k, kol in (('US2Y', '2 Yr'), ('US10Y', '10 Yr')):
+            if T.get(kol):
+                out[k] = co_n([p for p in T[kol] if p[0] >= od], 2)
+    except Exception as e:  # noqa: BLE001
+        bledy.append(f'USA: {e}')
     for k, sym in (('PL2Y', '2yply.b'), ('PL5Y', '5yply.b'), ('PL10Y', '10yply.b')):
         try:
             out[k] = co_n(stooq(sym, od), 2)
         except Exception as e:  # noqa: BLE001
             bledy.append(f'{k}: {e}')
-    if 'PL10Y' not in out:  # zapasowo: miesięczna seria OECD z FRED
+    if 'PL10Y' not in out:  # zapasowo: miesięczna rentowność długoterminowa z ECB
         try:
-            out['PL10Y'] = fred('IRLTLT01PLM156N', od)
+            out['PL10Y'] = [[d + '-15', v] for d, v in ecb('IRS/M.PL.L.L40.CI.0000.PLN.N.Z', od)]
             out['PL10Y_miesieczna'] = True
         except Exception as e:  # noqa: BLE001
-            bledy.append(f'PL10Y (FRED): {e}')
+            bledy.append(f'PL10Y (ECB): {e}')
     if bledy:
         log('rentowności:', bledy)
         ZRODLA['Rentowności – braki'] = '; '.join(bledy)[:300]
