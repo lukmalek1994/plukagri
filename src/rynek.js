@@ -153,7 +153,7 @@ function vRynek() {
   const usCard = `<div class="card"><h3>Oczekiwania rynku – Fed (USA)<span class="sp"></span><small>${esc(U.metoda || '')}</small></h3>
     ${pos.length ? barChart(pos.map(p => rData(p.data)), [{ name: 'Łączna zmiana stopy od dziś (pb)', values: pos.map(p => p.zmiana_od_dzis_pb) }], { h: 170, fmt: v => Math.round(v) + ' pb', empty: '' }) : ''}
     ${usTbl}${bonyTbl}${!pos.length && !bonyTbl ? '<div class="empty">Brak danych o oczekiwaniach</div>' : ''}
-    <div class="mut" style="font-size:12px;margin-top:8px">Szanse liczone z cen 30-dniowych kontraktów na stopę Fed Funds, tak jak w CME FedWatch (dla ruchu o 25 pb). Wartości mogą się nieco różnić od FedWatch, bo dane są z zamknięcia sesji.</div></div>`;
+    <div class="mut" style="font-size:12px;margin-top:8px">${pos.length ? 'Szanse liczone z cen 30-dniowych kontraktów na stopę Fed Funds, tak jak w CME FedWatch (dla ruchu o 25 pb). Wartości mogą się nieco różnić od FedWatch, bo dane są z zamknięcia sesji.' : 'Notowania kontraktów Fed Funds (Yahoo Finance) nie są teraz dostępne dla serwerów GitHuba, więc pokazane jest przybliżenie z bonów skarbowych (US Treasury). Bony zwykle mają rentowność trochę inną niż stopa Fed, więc liczy się głównie kierunek i różnica między horyzontami.'}</div></div>`;
 
   /* 3. oczekiwania Polska */
   const P = oc.PL || {}, W = P.wibor || {};
