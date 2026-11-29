@@ -126,7 +126,7 @@ tr.drop-before td{box-shadow:inset 0 2px 0 #1565c0}tr.drop-after td{box-shadow:i
 </head>
 <body>
 <div class="app">
-  <aside id="side"><div class="brand"><div class="logo">📈</div>Mój portfel</div><nav class="nav" id="nav"></nav><div style="font-size:11px;color:#6f86a8;padding:16px 10px 4px">wersja 2026-11-29 16:05</div></aside>
+  <aside id="side"><div class="brand"><div class="logo">📈</div>Mój portfel</div><nav class="nav" id="nav"></nav><div style="font-size:11px;color:#6f86a8;padding:16px 10px 4px">wersja 2026-11-29 16:08</div></aside>
   <main>
     <div class="top">
       <button class="btn ghost menu-btn" onclick="document.getElementById('side').classList.toggle('open')">☰</button>
@@ -4106,7 +4106,7 @@ const monLista = s => String(s || '').split(/[,;\n]/).map(x => x.trim()).filter(
 const RYNEK_URL = 'https://raw.githubusercontent.com/lukmalek1994/plukagri/main/dane/rynek.json';
 const RYNEK_ACTIONS = 'https://github.com/lukmalek1994/plukagri/actions/workflows/rynek.yml';
 const RYNEK_TYDZ_URL = 'https://raw.githubusercontent.com/lukmalek1994/plukagri/main/dane/tydzien.json';
-const RYNEK = { dane: null, tydz: null, ts: 0, loading: false, err: '' };
+const RYNEK = { dane: null, tydz: null, ts: 0, loading: false, err: '', proba: false };
 try { const c = JSON.parse(localStorage.getItem('rynek_cache') || 'null'); if (c && c.dane) { RYNEK.dane = c.dane; RYNEK.tydz = c.tydz || null; RYNEK.ts = c.ts || 0; } } catch (e) { }
 
 async function rynekPobierz(force) {
@@ -4124,7 +4124,7 @@ async function rynekPobierz(force) {
     try { localStorage.setItem('rynek_cache', JSON.stringify({ dane: RYNEK.dane, tydz: RYNEK.tydz, ts: RYNEK.ts })); } catch (e) { }
     if (force) toast('Dane rynkowe odświeżone');
   } catch (e) { RYNEK.err = e.message || String(e); if (force) toast('Nie udało się pobrać danych: ' + RYNEK.err); }
-  RYNEK.loading = false;
+  RYNEK.loading = false; if (RYNEK.tydz) RYNEK.proba = false;
   if (ROUTE === 'rynek') render();
 }
 
@@ -4221,40 +4221,10 @@ function rynekKomentarz(D) {
   return out;
 }
 
-/* ---------- przegląd tygodniowy (dane/tydzien.json – aktualizowany raz w tygodniu przez zaplanowane zadanie) ---------- */
-function rynekTydzien(T) {
-  if (!T) return '';
-  const dni = T.data ? -rDni(T.data) : 0;
-  const pr = v => v == null || !isFinite(v) ? '–' : Math.round(v * 100) + '%';
-  const bar = (v, kol) => v == null ? '–' : `<div style="display:flex;align-items:center;gap:6px"><div style="flex:1;max-width:70px;height:7px;background:#eef2f7;border-radius:4px;overflow:hidden"><div style="width:${Math.round(v * 100)}%;height:100%;background:${kol}"></div></div><span>${pr(v)}</span></div>`;
-  const opis = t => t ? `<p style="margin:6px 0;line-height:1.5;font-size:13.5px">${esc(t)}</p>` : '';
-  const F = T.fed || {}, R = T.rpp || {}, E = T.ebc || {};
-  const fedTbl = (F.posiedzenia || []).length ? table([
-    { h: 'FOMC', f: p => `<b>${rData(p.data)}</b>` },
-    { h: 'Obniżka', f: p => bar(p.obnizka, '#26A69A') }, { h: 'Bez zmian', f: p => bar(p.bez_zmian, '#90A4AE') }, { h: 'Podwyżka', f: p => bar(p.podwyzka, '#EF5350') },
-  ], F.posiedzenia) : '';
-  const rppTbl = (R.posiedzenia || []).length ? table([
-    { h: 'RPP', f: p => `<b>${rData(p.data)}</b>` }, { h: 'Oczekiwanie', f: p => esc(p.oczekiwanie || '–') },
-  ], R.posiedzenia) : '';
-  const fraTbl = (R.fra || []).length ? table([
-    { h: 'Kontrakt', f: x => `<b>${esc(x.kontrakt)}</b>${x.opis ? `<div class="mut" style="font-size:11.5px">${esc(x.opis)}</div>` : ''}` }, { h: 'Poziom', n: 1, f: x => rPr(x.wartosc) },
-  ], R.fra) : '';
-  const kol = (tytul, html, zr) => `<div class="card"><h3>${tytul}</h3>${html || '<div class="mut">brak informacji w tym tygodniu</div>'}${zr ? `<div class="mut" style="font-size:11.5px;margin-top:6px">źródło: ${esc(zr)}</div>` : ''}</div>`;
-  const zr = (T.zrodla || []).filter(z => /^https?:\/\//.test(z.url || ''));
-  return `<div class="card" style="margin-bottom:16px;border-left:4px solid #1565C0"><h3>Przegląd tygodniowy<span class="sp"></span><small>stan na ${rData(T.data)}${dni > 9 ? ' <span class="warn">– sprzed ponad tygodnia</span>' : ''}</small></h3>
-    ${(T.komentarz || []).map(t => `<p style="margin:6px 0;line-height:1.5">• ${esc(t)}</p>`).join('')}</div>
-    <div class="grid g3" style="margin-bottom:16px">
-      ${kol('Fed – szanse wg rynku', opis(F.opis) + fedTbl, F.zrodlo)}
-      ${kol('RPP – oczekiwania', opis(R.opis) + rppTbl + (fraTbl ? `<div style="margin-top:8px">${fraTbl}</div>` : '') + (R.konsensus ? `<p style="margin:8px 0 0;font-size:13px"><b>Ekonomiści:</b> ${esc(R.konsensus)}</p>` : ''), R.zrodlo)}
-      ${kol('EBC – oczekiwania', opis(E.opis) + (E.konsensus ? `<p style="margin:8px 0 0;font-size:13px"><b>Ekonomiści:</b> ${esc(E.konsensus)}</p>` : ''), E.zrodlo)}
-    </div>
-    ${zr.length ? `<div class="mut" style="font-size:12px;margin:-6px 0 16px">Źródła przeglądu: ${zr.map(z => `<a href="${esc(z.url)}" target="_blank" rel="noopener">${esc(z.tytul || z.url)}</a>`).join(' · ')}</div>` : ''}`;
-}
-
 /* ---------- widok ---------- */
 function vRynek() {
   const D = RYNEK.dane;
-  if ((!D || Date.now() - RYNEK.ts > 30 * 60000) && !RYNEK.loading && !RYNEK.err) setTimeout(() => rynekPobierz(false));
+  if ((!D || !RYNEK.tydz || Date.now() - RYNEK.ts > 30 * 60000) && !RYNEK.loading && !RYNEK.err && !RYNEK.proba) { RYNEK.proba = !RYNEK.tydz; setTimeout(() => rynekPobierz(false)); }
   const akcje = `<button class="btn ghost" onclick="rynekPobierz(true)">↻ Odśwież</button>`;
   if (!D) return ['Informacje rynkowe', 'stopy procentowe, oczekiwania rynku, inflacja, obligacje, kursy',
     `<div class="card"><div class="empty">${RYNEK.err ? `Nie udało się wczytać danych: ${esc(RYNEK.err)}.<br><br>Jeśli to pierwsze uruchomienie: wejdź w <a href="${RYNEK_ACTIONS}" target="_blank" rel="noopener">GitHub → Actions → „Dane rynkowe”</a> i kliknij <b>Run workflow</b>. Po ok. minucie odśwież tę stronę.` : 'Wczytuję dane rynkowe…'}</div></div>`, akcje];
@@ -4273,7 +4243,11 @@ function vRynek() {
 
   /* 9. komentarz */
   const kom = rynekKomentarz(D);
-  const komCard = kom.length ? `<div class="card" style="margin-bottom:16px"><h3>Podsumowanie<span class="sp"></span><small>generowane automatycznie z danych</small></h3>${kom.map(t => `<p style="margin:6px 0;line-height:1.5">${t}</p>`).join('')}</div>` : '';
+  const T = RYNEK.tydz, tKom = (T && T.komentarz) || [], tZr = ((T && T.zrodla) || []).filter(z => /^https?:\/\//.test(z.url || ''));
+  const komTydz = tKom.length ? `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><div class="mut" style="font-size:12px;margin-bottom:4px">Oczekiwania rynku i ekonomistów – przegląd tygodniowy, stan na ${rData(T.data)}${T.data && -rDni(T.data) > 9 ? ' <span class="warn">(sprzed ponad tygodnia)</span>' : ''}:</div>
+    ${tKom.map(t => `<p style="margin:6px 0;line-height:1.5">• ${esc(t)}</p>`).join('')}
+    ${tZr.length ? `<div class="mut" style="font-size:11.5px;margin-top:6px">Źródła: ${tZr.map(z => `<a href="${esc(z.url)}" target="_blank" rel="noopener">${esc(z.tytul || z.url)}</a>`).join(' · ')}</div>` : ''}</div>` : '';
+  const komCard = kom.length || komTydz ? `<div class="card" style="margin-bottom:16px"><h3>Podsumowanie</h3>${kom.map(t => `<p style="margin:6px 0;line-height:1.5">${t}</p>`).join('')}${komTydz}</div>` : '';
 
   /* 3. oczekiwania USA */
   const U = oc.US || {}, pos = U.posiedzenia || [];
@@ -4288,7 +4262,12 @@ function vRynek() {
   ], pos) : '';
   const bonyTbl = U.bony && U.bony.length ? `<div class="mut" style="font-size:12.5px;margin:${pos.length ? '14px' : '0'} 0 6px">${pos.length ? 'Dla porównania – rentowności bonów skarbowych USA vs bieżąca stopa efektywna:' : 'Brak notowań kontraktów – przybliżenie z rentowności bonów skarbowych USA (wartość poniżej bieżącej stopy = rynek spodziewa się obniżek w tym horyzoncie):'}</div>${table([
     { h: 'Horyzont', f: b => esc(b.horyzont) }, { h: 'Rentowność', n: 1, f: b => rPr(b.rentownosc) }, { h: 'Różnica vs stopa efektywna', n: 1, f: b => rPb(b.roznica_pb) }], U.bony)}` : '';
-  const usCard = `<div class="card"><h3>Oczekiwania rynku – Fed (USA)<span class="sp"></span><small>${esc(U.metoda || '')}</small></h3>
+  const TF = (RYNEK.tydz && RYNEK.tydz.fed) || null;
+  const usTydz = TF ? `<div style="margin-bottom:12px"><div class="mut" style="font-size:12px;margin-bottom:4px">CME FedWatch – z przeglądu tygodniowego (stan na ${rData(RYNEK.tydz.data)}):</div>
+    ${TF.opis ? `<p style="margin:4px 0;line-height:1.5">${esc(TF.opis)}</p>` : ''}
+    ${(TF.posiedzenia || []).length ? table([{ h: 'Posiedzenie FOMC', f: p => `<b>${rData(p.data)}</b><div class="mut" style="font-size:11.5px">${rDniTxt(rDni(p.data))}</div>` },
+      { h: 'Obniżka', f: p => p.obnizka == null ? '–' : pasek(p.obnizka, '#26A69A') }, { h: 'Bez zmian', f: p => p.bez_zmian == null ? '–' : pasek(p.bez_zmian, '#90A4AE') }, { h: 'Podwyżka', f: p => p.podwyzka == null ? '–' : pasek(p.podwyzka, '#EF5350') }], TF.posiedzenia) : ''}</div>` : '';
+  const usCard = `<div class="card"><h3>Oczekiwania rynku – Fed (USA)<span class="sp"></span><small>${esc(U.metoda || '')}</small></h3>${usTydz}
     ${pos.length ? barChart(pos.map(p => rData(p.data)), [{ name: 'Łączna zmiana stopy od dziś (pb)', values: pos.map(p => p.zmiana_od_dzis_pb) }], { h: 170, fmt: v => Math.round(v) + ' pb', empty: '' }) : ''}
     ${usTbl}${bonyTbl}${!pos.length && !bonyTbl ? '<div class="empty">Brak danych o oczekiwaniach</div>' : ''}
     <div class="mut" style="font-size:12px;margin-top:8px">${pos.length ? 'Szanse liczone z cen 30-dniowych kontraktów na stopę Fed Funds, tak jak w CME FedWatch (dla ruchu o 25 pb). Wartości mogą się nieco różnić od FedWatch, bo dane są z zamknięcia sesji.' : 'Notowania kontraktów Fed Funds (Yahoo Finance) nie są teraz dostępne dla serwerów GitHuba, więc pokazane jest przybliżenie z bonów skarbowych (US Treasury). Bony zwykle mają rentowność trochę inną niż stopa Fed, więc liczy się głównie kierunek i różnica między horyzontami.'}</div></div>`;
@@ -4301,9 +4280,16 @@ function vRynek() {
     ...(P.PL2Y != null ? [{ n: 'Obligacje 2-letnie', v: P.PL2Y, d: P.PL2Y_minus_ref_pb, o: 'poniżej stopy NBP = rynek spodziewa się obniżek w ciągu 2 lat' }] : []),
     ...(P.PL5Y != null ? [{ n: 'Obligacje 5-letnie', v: P.PL5Y, d: P.PL5Y_minus_ref_pb, o: '' }] : []),
   ];
-  const plCard = `<div class="card"><h3>Oczekiwania rynku – RPP (Polska)<span class="sp"></span><small>${esc(P.metoda || '')}</small></h3>
-    ${plRows.length ? table([{ h: 'Wskaźnik', f: r => `<b>${esc(r.n)}</b>${r.o ? `<div class="mut" style="font-size:11.5px">${esc(r.o)}</div>` : ''}` }, { h: 'Poziom', n: 1, f: r => rPr(r.v) }, { h: 'Różnica', n: 1, f: r => r.d == null ? '–' : rPb(r.d) }], plRows) : `<div class="empty">Brak automatycznych danych o oczekiwaniach dla Polski – darmowe źródła stawek WIBOR i rentowności polskich obligacji (Stooq) nie udostępniają danych serwerom GitHuba.${pl ? `<br>Stopa referencyjna NBP: <b>${rPr(pl.wartosc)}</b>${nast('RPP') ? `, najbliższa decyzja ${rData(nast('RPP').data)}` : ''}.` : ''}</div>`}
-    <div class="mut" style="font-size:12px;margin-top:8px">Dokładne oczekiwania dla Polski wylicza się z kontraktów FRA, które nie mają darmowego źródła danych. Tutaj przybliżenie: WIBOR zwykle jest o stały odstęp wyżej od stopy NBP, więc jego zmiany w czasie i rentowności krótkich obligacji pokazują kierunek, którego spodziewa się rynek.</div></div>`;
+  const TR = (RYNEK.tydz && RYNEK.tydz.rpp) || null, TRd = RYNEK.tydz && RYNEK.tydz.data;
+  const plTydz = TR ? `<div style="margin-bottom:10px"><div class="mut" style="font-size:12px;margin-bottom:4px">Z przeglądu tygodniowego (stan na ${rData(TRd)}):</div>
+    ${TR.opis ? `<p style="margin:4px 0;line-height:1.5">${esc(TR.opis)}</p>` : ''}
+    ${(TR.posiedzenia || []).length ? table([{ h: 'Posiedzenie RPP', f: x => `<b>${rData(x.data)}</b><div class="mut" style="font-size:11.5px">${rDniTxt(rDni(x.data))}</div>` }, { h: 'Oczekiwanie', f: x => esc(x.oczekiwanie || '–') }], TR.posiedzenia) : ''}
+    ${(TR.fra || []).length ? table([{ h: 'Kontrakt FRA', f: x => `<b>${esc(x.kontrakt)}</b>` }, { h: 'Poziom', n: 1, f: x => rPr(x.wartosc) }, { h: 'vs stopa NBP', n: 1, f: x => pl && x.wartosc != null ? rPb((x.wartosc - pl.wartosc) * 100) : '–' }], TR.fra) : ''}
+    ${TR.konsensus ? `<p style="margin:8px 0 0;line-height:1.5"><b>Ekonomiści:</b> ${esc(TR.konsensus)}</p>` : ''}
+    ${TR.zrodlo ? `<div class="mut" style="font-size:11.5px;margin-top:4px">źródło: ${esc(TR.zrodlo)}</div>` : ''}</div>` : '';
+  const plCard = `<div class="card"><h3>Oczekiwania rynku – RPP (Polska)<span class="sp"></span><small>${esc(P.metoda || '')}</small></h3>${plTydz}
+    ${plRows.length ? table([{ h: 'Wskaźnik', f: r => `<b>${esc(r.n)}</b>${r.o ? `<div class="mut" style="font-size:11.5px">${esc(r.o)}</div>` : ''}` }, { h: 'Poziom', n: 1, f: r => rPr(r.v) }, { h: 'Różnica', n: 1, f: r => r.d == null ? '–' : rPb(r.d) }], plRows) : TR ? '' : `<div class="empty">Brak automatycznych danych o oczekiwaniach dla Polski – darmowe źródła stawek WIBOR i rentowności polskich obligacji (Stooq) nie udostępniają danych serwerom GitHuba.${pl ? `<br>Stopa referencyjna NBP: <b>${rPr(pl.wartosc)}</b>${nast('RPP') ? `, najbliższa decyzja ${rData(nast('RPP').data)}` : ''}.` : ''}</div>`}
+    ${plRows.length ? '<div class="mut" style="font-size:12px;margin-top:8px">Dokładne oczekiwania dla Polski wylicza się z kontraktów FRA, które nie mają darmowego źródła danych. Tutaj przybliżenie: WIBOR zwykle jest o stały odstęp wyżej od stopy NBP, więc jego zmiany w czasie i rentowności krótkich obligacji pokazują kierunek, którego spodziewa się rynek.</div>' : ''}</div>`;
 
   /* 2 + 8. kalendarz */
   const ev = [...(D.posiedzenia || []).map(p => ({ data: p.data, kraj: p.bank === 'RPP' ? 'PL' : p.bank === 'FOMC' ? 'US' : 'EU', nazwa: `Decyzja w sprawie stóp – ${p.opis}`, waz: true })),
@@ -4313,7 +4299,9 @@ function vRynek() {
     { h: 'Data', f: e => `<b>${rData(e.data)}</b>` }, { h: 'Kiedy', f: e => `<span class="mut">${rDniTxt(rDni(e.data))}</span>` },
     { h: 'Wydarzenie', f: e => `${flaga(e.kraj)} ${e.waz ? `<b>${esc(e.nazwa)}</b>` : esc(e.nazwa)}${e.orient ? ' <span class="tag" title="Termin wyliczony orientacyjnie – sprawdź w oficjalnym kalendarzu">ok.</span>' : ''}` },
   ], ev.filter(e => rDni(e.data) <= (FILT.rynekKal ? 200 : 45)), { empty: 'Brak wydarzeń w najbliższym czasie' });
-  const posTbl = ['RPP', 'FOMC', 'EBC'].map(b => { const l = (D.posiedzenia || []).filter(p => p.bank === b && rDni(p.data) >= 0); return `<div style="margin-bottom:8px"><b>${b}</b>: ${l.length ? l.slice(0, 6).map(p => rData(p.data)).join(' · ') : '<span class="mut">harmonogram na kolejny rok jeszcze nieopublikowany</span>'}</div>`; }).join('');
+  const tOcz = { RPP: RYNEK.tydz && RYNEK.tydz.rpp, FOMC: RYNEK.tydz && RYNEK.tydz.fed, EBC: RYNEK.tydz && RYNEK.tydz.ebc };
+  const posTbl = ['RPP', 'FOMC', 'EBC'].map(b => { const l = (D.posiedzenia || []).filter(p => p.bank === b && rDni(p.data) >= 0); const o = tOcz[b];
+    return `<div style="margin-bottom:10px"><b>${b}</b>: ${l.length ? l.slice(0, 6).map(p => rData(p.data)).join(' · ') : '<span class="mut">harmonogram na kolejny rok jeszcze nieopublikowany</span>'}${o && o.opis ? `<div class="mut" style="font-size:12px;line-height:1.45;margin-top:2px">Oczekiwania: ${esc(o.opis)}</div>` : ''}</div>`; }).join('');
   const kalCard = `<div class="grid g2" style="margin-top:16px"><div class="card"><h3>Kalendarz – najbliższe wydarzenia<span class="sp"></span><a style="font-size:12.5px;font-weight:400;cursor:pointer" onclick="FILT.rynekKal=!FILT.rynekKal;render()">${FILT.rynekKal ? 'pokaż 45 dni' : 'pokaż więcej'}</a></h3>${evTbl}</div>
     <div class="card"><h3>Posiedzenia banków centralnych</h3><div style="font-size:13px;line-height:1.6">${posTbl}</div><div class="mut" style="font-size:12px;margin-top:8px">Decyzje: RPP zwykle ok. 15:00–16:00, FOMC o 20:00 (19:00 w okresie zmiany czasu), EBC o 14:15 czasu polskiego.</div></div></div>`;
 
@@ -4386,7 +4374,7 @@ function vRynek() {
 
   const stary = D.aktualizacja && Date.now() - new Date(D.aktualizacja).getTime() > 3 * 864e5;
   return ['Informacje rynkowe', `stopy procentowe, oczekiwania rynku, inflacja, obligacje, kursy · dane z ${esc(akt)}${stary ? ' <span class="warn">(nieaktualne – sprawdź GitHub Actions)</span>' : ''}`,
-    kp + komCard + rynekTydzien(RYNEK.tydz) + `${usCard}<div style="margin-top:16px">${plCard}</div>` + kalCard + stopyCard + infCard + rentCard + kursCard + wplywCard + stopka, akcje];
+    kp + komCard + `${usCard}<div style="margin-top:16px">${plCard}</div>` + kalCard + stopyCard + infCard + rentCard + kursCard + wplywCard + stopka, akcje];
 }
 
 boot();
