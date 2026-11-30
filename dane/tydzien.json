@@ -1,41 +1,54 @@
 {
-  "data": "2026-11-29",
+  "data": "2026-11-30",
   "komentarz": [
-    "Fed (9 grudnia): rynek jest praktycznie pewny podwyżki o 25 pb do 4,00–4,25%. Po wyższej od oczekiwań inflacji za październik szanse na podwyżkę o 50 pb doszły do ok. 11–13%, ale w ostatnim tygodniu spadły niemal do zera.",
-    "Po grudniu: na rynku prognostycznym Polymarket ok. 57% stawia na kolejną podwyżkę o 25 pb w styczniu 2027. Bank of America i Deutsche Bank prognozują podwyżki w grudniu, styczniu i marcu, Goldman Sachs – w grudniu i marcu.",
-    "RPP (2 grudnia): ekonomiści i rynek oczekują stóp bez zmian (stopa referencyjna 3,75%). Prezes Glapiński mówił po listopadowym posiedzeniu, że w Radzie przeważa nastawienie jastrzębie, ale w grudniu podwyżki się nie spodziewa. Ekonomiści wskazują, że ewentualne podwyżki mogą przyjść w 2027 r.",
-    "EBC (17 grudnia): wszyscy 71 ekonomistów w sondażu Reutersa oczekuje podwyżki stopy depozytowej o 25 pb do 2,75%. Większość (46) uważa, że to będzie szczyt, reszta widzi jeszcze jedną podwyżkę, najpewniej w I kw. 2027.",
-    "Dla Twojego portfela: zacieśnianie w USA i strefie euro przy stabilnej stopie NBP zwykle wspiera dolara i euro względem złotego oraz podnosi rentowności obligacji; oprocentowanie ROR/DOR w najbliższych miesiącach raczej się nie zmieni."
+    "Fed (9 grudnia): podwyżka o 25 pb do 4,00–4,25% jest w pełni wyceniona – CME FedWatch 99,9% (30.11), wariant 50 pb wypadł z wycen. Rynek wzmocniły dane z 25.11: bazowa inflacja PCE za październik wzrosła do 3,3% r/r (najwyżej od listopada 2023), a wzrost PKB za III kw. zrewidowano do 4,3%.",
+    "Po grudniu rynek coraz mocniej stawia na kolejną podwyżkę w styczniu: szansa na łącznie co najmniej 50 pb do 27 stycznia wzrosła do ok. 58–64% (25–27.11). JPMorgan, Bank of America i Deutsche Bank prognozują podwyżki w grudniu, styczniu i marcu (szczyt 4,50–4,75%), Goldman Sachs i UBS – jeszcze jedną w I kw. 2027.",
+    "RPP (2 grudnia): rynek i ekonomiści oczekują stóp bez zmian (referencyjna 3,75%); model Finwire Nowcast daje 91% na brak zmiany. Większość banków (m.in. mBank, ING, Pekao, BNP Paribas, Credit Agricole) widzi podwyżki w I kw. 2027, a FRA z połowy listopada wyceniały stopę NBP ok. 4,1% za 3–6 mies. i ok. 4,5% za 9–12 mies.; PKO BP, Millennium i Erste zakładają brak podwyżek.",
+    "Inflacja w Polsce spadła w październiku do 3,5% r/r (bazowa 2,9%); prognozy na listopad (szybki szacunek GUS 30.11) wskazują ok. 3,2% dzięki tańszym paliwom. Projekcja NBP z listopada zakłada jednak wzrost inflacji do ok. 4,2% w 2027 r. po wygaśnięciu osłon cenowych energii.",
+    "EBC (17 grudnia): oczekiwana podwyżka stopy depozytowej o 25 pb do 2,75% – wszyscy 71 ekonomistów w sondażu Reutersa, rynek ok. 84% (28.11). Inflacja HICP w strefie euro wyniosła w październiku 4,0%; szybki szacunek za listopad 1 grudnia.",
+    "Dla Twojego portfela: przy stabilnej stopie NBP oprocentowanie ROR/DOR w grudniu się nie zmieni, a ewentualne podwyżki RPP w 2027 r. podniosłyby je; spadająca bieżąca inflacja, ale wyższa prognoza na 2027 r., ma znaczenie dla COI/EDO. Zacieśnianie Fed i EBC zwykle wspiera dolara i euro wobec złotego (wycena akcji/ETF w USD w PLN), podnosi rentowności i bywa obciążeniem dla złota."
   ],
   "fed": {
-    "opis": "Grudzień: podwyżka o 25 pb w pełni wyceniona; wariant 50 pb praktycznie wypadł z wycen w ostatnim tygodniu (z ok. 10%).",
+    "opis": "Grudzień: podwyżka 25 pb praktycznie pewna (99,9% wg CME FedWatch, 30.11; 50 pb – 0% od 25.11, wcześniej do ok. 14% po 10.11). Styczeń: szansa na drugą podwyżkę o 25 pb ok. 64% (FedWatch, łącznie ≥50 pb do 27.01, wg artykułu z 27.11; 25.11: ok. 58%). Brak danych o marcu.",
     "posiedzenia": [
-      { "data": "2026-12-09", "obnizka": 0, "bez_zmian": 0, "podwyzka": 1.0 }
+      { "data": "2026-12-09", "obnizka": 0, "bez_zmian": 0.001, "podwyzka": 0.999 },
+      { "data": "2027-01-27", "obnizka": 0, "bez_zmian": 0.36, "podwyzka": 0.64 }
     ],
-    "zrodlo": "CME FedWatch (wg CNBC, Yahoo Finance, KuCoin News, listopad 2026)"
+    "zrodlo": "CME FedWatch (wg FXBrokerTrust 30.11, The Motley Fool 27.11, Gate/MarketSpeaker 25.11)"
   },
   "rpp": {
-    "opis": "Na 2 grudnia oczekiwane utrzymanie stóp. Model Finwire Nowcast: 91% bez zmian, po 4–5% obniżka i podwyżka.",
+    "opis": "Na 2 grudnia oczekiwane utrzymanie stóp (3,75%). Finwire Nowcast (27.11): 91% bez zmian, 5% obniżka, 4% podwyżka. Glapiński po listopadowym posiedzeniu: Rada „jest w pełni gotowa do zdecydowanej reakcji”, jeśli ryzyka inflacyjne się zmaterializują; decyzje na początku 2027 r. zależą m.in. od utrzymania regulacji cen energii.",
     "posiedzenia": [
       { "data": "2026-12-02", "oczekiwanie": "bez zmian (3,75%)" }
     ],
-    "fra": [],
-    "konsensus": "ING BSK spodziewa się stóp bez zmian w grudniu – słabszy początek IV kw. i brak szerokiej presji inflacyjnej zmniejszają szanse na podwyżki; część ekonomistów widzi możliwe podwyżki dopiero w 2027 r.",
-    "zrodlo": "wprost.pl, newsmaxpolska.pl (ING), finwire.pl, money.pl"
+    "fra": [
+      { "kontrakt": "FRA 3x6", "wartosc": 4.23 },
+      { "kontrakt": "FRA 6x9", "wartosc": 4.51 },
+      { "kontrakt": "FRA 9x12", "wartosc": 4.64 }
+    ],
+    "konsensus": "Wg zestawienia Finwire (prognozy banków z 4–9.11): 5 z 9 banków zakłada podwyżki – mBank, ING, BNP Paribas o łącznie 50 pb w I kw. 2027, Pekao od I kw. 2027, Credit Agricole o 25 pb w styczniu; PKO BP i Erste – bez zmian, Millennium i BOŚ – obniżka w II poł. 2027. Mediana na połowę 2027: 3,75%. FRA: wycena z 12–13.11.2026.",
+    "zrodlo": "finwire.pl (Nowcast 27–29.11, prognoza stóp, FRA wg Erste 13.11), rankia.pl (26.11), TVN24/PAP (2.11)"
   },
   "ebc": {
-    "opis": "17 grudnia oczekiwana podwyżka stopy depozytowej o 25 pb do 2,75%. Lagarde w październiku sygnalizowała ruch w grudniu, jeśli dane się potwierdzą.",
-    "konsensus": "Sondaż Reutersa (10–12 listopada): 71 z 71 ekonomistów za podwyżką do 2,75%; 46 widzi w tym szczyt cyklu.",
-    "zrodlo": "Reuters (przez Euronext/FXStreet), Danske Bank (ActionForex)"
+    "opis": "17 grudnia oczekiwana podwyżka stopy depozytowej o 25 pb do 2,75% (po 50 pb w czerwcu i wrześniu, pauza w październiku). Rynek kontraktów (WatchTower, 28.11): 84% na podwyżkę, dalsze ruchy w lutym/marcu ok. 40%. Nordea (24.11) spodziewa się podwyżek w grudniu i marcu 2027. Z zapisu październikowego posiedzenia: wielu członków mogło poprzeć podwyżkę już wtedy.",
+    "konsensus": "Sondaż Reutersa (10–12.11): 71 z 71 ekonomistów za podwyżką do 2,75%; większość widzi w tym szczyt cyklu, część – jeszcze jedną podwyżkę w I kw. 2027.",
+    "zrodlo": "WatchTower Terminal (28.11), Admirals (26–27.11), Nordea (FXStreet 24.11), Reuters (Euronext)"
   },
   "zrodla": [
-    { "tytul": "CNBC – szanse na 50 pb w grudniu", "url": "https://www.cnbc.com/2026/11/10/market-spooked-because-now-the-fed-may-need-a-supersized-hike-in-december.html" },
-    { "tytul": "KuCoin News – spadek szans na 50 pb", "url": "https://www.kucoin.com/news/flash/traders-cut-odds-of-50-basis-point-fed-rate-hike-in-december" },
-    { "tytul": "Admiral Markets – prognozy banków na grudzień", "url": "https://admiralmarkets.com/analytics/traders-blog/fed-rate-decision-december-2026-preview" },
-    { "tytul": "Polymarket – decyzja Fed w styczniu (CryptoSlate)", "url": "https://cryptoslate.com/?p=583591" },
-    { "tytul": "Wprost – Glapiński o podwyżkach", "url": "https://biznes.wprost.pl/twoj-portfel/12493492/podwyzki-stop-procentowych-w-2026-r-nie-bedzie-adam-glapinski-reaguje.html" },
-    { "tytul": "Newsmax Polska – ING o grudniowej decyzji", "url": "https://newsmaxpolska.pl/gospodarka/aktualnosci/83239/stopy-procentowe-jakie-stopy-w-grudniu-co-z-kredytami/news" },
+    { "tytul": "FXBrokerTrust – bazowe PCE 3,3%, PKB 4,3%, FedWatch 99,9%", "url": "https://www.fxbrokertrust.com/insights/core-pce-hits-33-gdp-revised-up-to-43-fed-hike-locked-in" },
+    { "tytul": "The Motley Fool – szanse na podwyżki do stycznia i czerwca 2027", "url": "https://www.fool.com/investing/2026/11/27/latest-interest-rate-forecast-is-in-spells-trouble-historically-expensive-ai-bull-market/" },
+    { "tytul": "Gate – CME FedWatch 25.11 (grudzień i styczeń)", "url": "https://www.gate.com/news/detail/cme-fedwatch-978-probability-of-25bp-fed-rate-hike-in-december-2026-25860188" },
+    { "tytul": "MarketSpeaker – FedWatch 25.11", "url": "https://marketspeaker.com/briefs/december-fed-rate-hike-odds-98-percent-cme-fedwatch/" },
+    { "tytul": "BigGo Finance – prognozy 9 banków dla Fed", "url": "https://finance.biggo.com/news/c3635ffc-b7d8-4193-8b65-945a5ba311e6" },
+    { "tytul": "investingLive – JPMorgan: trzy podwyżki z rzędu", "url": "https://investinglive.com/central-banks/j-p-morgan-now-sees-three-straight-fed-hikes-dropping-its-december-and-done-call/" },
     { "tytul": "Finwire Nowcast – RPP 2 grudnia", "url": "https://finwire.pl/artykuly/decyzja-rpp-2-grudnia-2026-prognoza" },
+    { "tytul": "Finwire – prognozy stóp banków i FRA", "url": "https://finwire.pl/prognoza-stop-procentowych" },
+    { "tytul": "Finwire – prognoza inflacji za listopad", "url": "https://finwire.pl/artykuly/prognoza-inflacji-listopad-2026" },
+    { "tytul": "Rankia – decyzja RPP 2 grudnia", "url": "https://rankia.pl/decyzja-rpp-2-grudnia-2026-czy-stopy-zostana-na-375/" },
+    { "tytul": "Interia/PAP – PKO BP o inflacji w listopadzie", "url": "https://biznes.interia.pl/gospodarka/news-inflacja-znow-w-dol-kierowcy-maja-w-tym-swoj-udzial,nId,23580903" },
+    { "tytul": "WatchTower – zapowiedź EBC (28.11)", "url": "https://watchtowerterminal.com/ecb-preview-december-2026/" },
+    { "tytul": "Admirals – zapowiedź EBC grudzień 2026", "url": "https://admiralmarkets.com/analytics/traders-blog/ecb-rate-decision-december-2026-preview" },
+    { "tytul": "FXStreet – Nordea o EBC", "url": "https://www.fxstreet.com/news/european-central-bank-december-hike-seen-as-almost-certain-nordea-202611241512" },
     { "tytul": "Reuters (Euronext) – sondaż o EBC", "url": "https://live.euronext.com/en/financial-news/ecb-set-last-rate-hike-december-inflation-risks-keep-door-open-one-more-reuters-poll" }
   ]
 }
