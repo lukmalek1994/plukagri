@@ -115,3 +115,10 @@ tr.drop-before td{box-shadow:inset 0 2px 0 #1565c0}tr.drop-after td{box-shadow:i
 .nav-h.sec{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;padding:6px 10px;margin:10px 0 2px;border-radius:8px}
 .nav-h.sec:hover{background:rgba(255,255,255,.05);color:#c9d6ea}.nav-h.sec .nm{flex:1}.nav-h.sec.open{color:#a9bbd6}
 .nav-h.sec .cnt.warn{text-transform:none;letter-spacing:0;background:#7a4b00;color:#ffd58a;border-radius:999px;padding:0 7px;font-size:11px}
+
+.par-tx{display:flex;flex-direction:column;gap:6px}
+.par-tx-q{padding:7px 10px;border:1px solid var(--line,#e2e8f0);border-radius:8px;font:inherit;font-size:13px}
+.par-tx-l{max-height:190px;overflow:auto;border:1px solid var(--line,#e2e8f0);border-radius:10px;padding:4px}
+.form label.par-tx-i{flex-direction:row;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;cursor:pointer;color:var(--text,#0f172a);font-size:13px}
+.form label.par-tx-i:hover{background:#f1f5f9}.par-tx-i input{margin:0;width:auto}
+.par-tx-s{font-size:12px}

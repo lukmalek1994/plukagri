@@ -186,7 +186,7 @@ const ROZW = new Set();
 function toggleRozw(k) { ROZW.has(k) ? ROZW.delete(k) : ROZW.add(k); render(); }
 const lotKey = p => 'poz|' + p.strategia + '|' + p.ticker;
 const lotSub = p => p.loty.length > 1 || (p.loty[0] && p.loty[0].ilosc < p.loty[0].ilosc0 - 1e-9) ? p.loty.map(l => ({ ...l, _p: p })) : [];
-const lotParagon = l => { const p = (S.paragony || []).find(x => x.transakcja === l.id); return p ? ` <a title="Paragon: ${esc(p.produkt || p.sklep || '')}" onclick="event.stopPropagation();${p.plikId ? `parPodglad('${p.id}')` : `editParagon('${p.id}')`}">🧾</a>` : ''; };
+const lotParagon = l => { const p = (S.paragony || []).find(x => parTx(x).includes(l.id)); return p ? ` <a title="Paragon: ${esc(p.produkt || p.sklep || '')}" onclick="event.stopPropagation();${p.plikId ? `parPodglad('${p.id}')` : `editParagon('${p.id}')`}">🧾</a>` : ''; };
 const lotOpis = l => lotParagon(l) + `<span class="mut">↳ zakup${l._p && ROUTE === 'portfel' ? ' ' + esc(l.data) : ''}</span>${l.notatka && !/^XTB#/.test(l.notatka) ? ` <span style="font-size:12.5px">${esc(String(l.notatka).replace(/\s*XTB#\S+/, ''))}</span>` : ''}${l.ilosc < l.ilosc0 - 1e-9 ? ` <span class="mut" style="font-size:11px" title="część tego zakupu została już sprzedana">(z ${nfq.format(l.ilosc0)})</span>` : ''}`;
 const lotAkcje = l => `<span class="akcje"><a onclick="zamknijPozycje('${esc(l._p.strategia)}','${esc(l._p.ticker)}',${l.ilosc},'${l.id}')">zamknij</a> · <a onclick="editTransakcja('${l.id}')">edytuj</a></span>`;
 const osKupno = p => `${money(p.koszt, p.waluta)}<br><span class="mut" style="font-size:11px">wartość kupna</span>`;

@@ -17,6 +17,8 @@ function parKwotaTx(t) {
   return k ? r2((num(t.ilosc) * num(t.cena) + (t.typ === 'SPRZEDAŻ' ? -1 : 1) * num(t.prowizja)) * k) : '';
 }
 
+/* paragon może dotyczyć kilku transakcji – ID w jednej komórce, rozdzielone przecinkami */
+const parTx = p => String((p && p.transakcja) || '').split(',').map(x => x.trim()).filter(Boolean);
 function vParagony() {
   const L = parLista(), F = FILT.par || (FILT.par = { rok: '', metal: '', kier: '', q: '' });
   const lata = [...new Set(L.map(p => String(p.data).slice(0, 4)).filter(Boolean))].sort().reverse();
@@ -26,7 +28,7 @@ function vParagony() {
     .sort((a, b) => String(b.data).localeCompare(String(a.data)));
   const opt = (v, cur, lab) => `<option value="${esc(v)}" ${cur === v ? 'selected' : ''}>${esc(lab || v)}</option>`;
   // zakupy metali w transakcjach, do których nie ma jeszcze paragonu
-  const powiazane = new Set(L.map(p => p.transakcja).filter(Boolean));
+  const powiazane = new Set(L.flatMap(parTx));
   const bez = S.transakcje.filter(t => parMetalTx(t) && !powiazane.has(t.id)).sort((a, b) => String(b.data).localeCompare(String(a.data)));
   const wszystkieZak = S.transakcje.filter(parMetalTx).length;
   // sumy
@@ -37,7 +39,8 @@ function vParagony() {
   const plikCel = p => WYSYLANE.has(p.id) ? '<span class="mut">⏳ wysyłanie…</span>'
     : p.plikId ? `<a onclick="event.stopPropagation();parPodglad('${p.id}')" title="${esc(p.plik || '')}">📎 Podgląd</a>`
     : `<label class="fin-add" onclick="event.stopPropagation()">＋ dodaj plik<input type="file" accept="image/*,application/pdf" style="display:none" onchange="parPlikDoWpisu('${p.id}',this.files[0])"></label>`;
-  const txOpis = p => { const t = p.transakcja && S.transakcje.find(x => x.id === p.transakcja); return t ? `<div class="mut" style="font-size:11.5px">⇄ ${t.typ === 'SPRZEDAŻ' ? 'sprzedaż' : 'kupno'} ${esc(t.ticker)} · ${esc(t.strategia)} · ${nfq.format(num(t.ilosc))} szt.</div>` : ''; };
+  const txOpis = p => parTx(p).map(id => S.transakcje.find(x => x.id === id)).filter(Boolean)
+    .map(t => `<div class="mut" style="font-size:11.5px">⇄ ${esc(t.data)} · ${t.typ === 'SPRZEDAŻ' ? 'sprzedaż' : 'kupno'} ${esc(t.ticker)} · ${esc(t.strategia)} · ${nfq.format(num(t.ilosc))} szt.</div>`).join('');
   const tbl = table([
     { h: 'Data', f: p => esc(p.data) },
     { h: 'Rodzaj', f: p => `<span class="tag ${parKier(p) === 'Sprzedaż' ? 'sell' : 'buy'}">${parKier(p)}</span>` },
@@ -85,9 +88,10 @@ function editParagon(id, plikStart, txId) {
       Object.assign(p, { data: t.data, transakcja: t.id, kierunek: t.typ === 'SPRZEDAŻ' ? 'Sprzedaż' : 'Zakup', metal: parMetalZIns(i), ilosc: num(t.ilosc), kwota: parKwotaTx(t), produkt: String(t.notatka || '').replace(/\s*XTB#\S+/, '').trim() || (i && i.nazwa) || '' }); }
   }
   let plik = plikStart || null;
-  const powiazane = new Set(L.filter(x => x.id !== id).map(x => x.transakcja).filter(Boolean));
-  const txOpc = [['', '– brak –'], ...S.transakcje.filter(t => parMetalTx(t) && (!powiazane.has(t.id) || t.id === p.transakcja))
-    .sort((a, b) => String(b.data).localeCompare(String(a.data))).map(t => [t.id, `${t.data} · ${t.typ === 'SPRZEDAŻ' ? 'sprzedaż' : 'kupno'} · ${t.ticker} · ${nfq.format(num(t.ilosc))} szt.${t.notatka ? ' · ' + String(t.notatka).replace(/\s*XTB#\S+/, '').slice(0, 30) : ''}`])];
+  const powiazane = new Set(L.filter(x => x.id !== id).flatMap(parTx)), moje = new Set(parTx(p));
+  const txDost = S.transakcje.filter(t => parMetalTx(t) && (!powiazane.has(t.id) || moje.has(t.id)))
+    .sort((a, b) => (moje.has(b.id) - moje.has(a.id)) || String(b.data).localeCompare(String(a.data)));
+  const txLab = t => `${t.data} · ${t.typ === 'SPRZEDAŻ' ? 'sprzedaż' : 'kupno'} · ${t.ticker} · ${nfq.format(num(t.ilosc))} szt.${t.notatka ? ' · ' + String(t.notatka).replace(/\s*XTB#\S+/, '').slice(0, 40) : ''}`;
   const form = modal(id ? 'Edytuj paragon' : 'Nowy paragon – metale fizyczne', [
     { k: 'kierunek', l: 'Rodzaj transakcji', t: 'select', o: PAR_KIER }, { k: 'data', l: 'Data', t: 'date' },
     { k: 'metal', l: 'Metal', t: 'select', o: PAR_METALE },
@@ -95,7 +99,7 @@ function editParagon(id, plikStart, txId) {
     { k: 'ilosc', l: 'Ilość (szt.)', t: 'number' }, { k: 'kwota', l: 'Kwota', t: 'number', help: 'zakup: ile zapłaciłeś · sprzedaż: ile dostałeś' },
     { k: 'waluta', l: 'Waluta', t: 'select', o: FIN_WAL }, { k: 'sklep', l: 'Sklep / kontrahent', ph: 'np. Mennica Polska, Goldenmark, Tavex' },
     { k: 'dokument', l: 'Rodzaj dokumentu', t: 'select', o: PAR_DOK }, { k: 'numer', l: 'Numer paragonu / faktury' },
-    { k: 'transakcja', l: 'Powiązana transakcja', t: 'select', o: txOpc, full: 1, help: 'Kupno lub sprzedaż metalu wpisana w Transakcjach – dzięki temu wiesz, które transakcje mają paragon.' },
+    { k: 'transakcja', l: 'Powiązane transakcje', t: 'hidden', full: 1, help: 'Zaznacz jedną lub kilka transakcji kupna/sprzedaży metalu z tego paragonu – dzięki temu wiesz, które transakcje mają paragon.' },
     { k: 'notatka', l: 'Notatka', full: 1 },
   ], p, o => {
     if (!o.data) return 'Podaj datę';
@@ -111,12 +115,32 @@ function editParagon(id, plikStart, txId) {
   const dl = (name, vals) => { const el = form.elements[name], idl = 'dl_par_' + name; el.setAttribute('list', idl);
     form.insertAdjacentHTML('beforeend', `<datalist id="${idl}">${[...new Set(vals.filter(Boolean))].map(v => `<option value="${esc(v)}">`).join('')}</datalist>`); };
   dl('sklep', ['Mennica Polska', 'Goldenmark', 'Tavex', 'Mennica Skarbowa', 'Flying Atom', ...L.map(x => x.sklep)]); dl('produkt', L.map(x => x.produkt));
-  // wybór transakcji uzupełnia puste pola
-  form.elements.transakcja.addEventListener('change', () => { const t = S.transakcje.find(x => x.id === form.elements.transakcja.value); if (!t) return;
-    const E = form.elements, i = S.instrumenty.find(x => x.ticker === t.ticker);
-    E.data.value = t.data; E.kierunek.value = t.typ === 'SPRZEDAŻ' ? 'Sprzedaż' : 'Zakup'; E.metal.value = parMetalZIns(i); if (!E.ilosc.value) E.ilosc.value = num(t.ilosc);
-    if (!E.kwota.value) { const k = parKwotaTx(t); if (k !== '') { E.kwota.value = k; E.waluta.value = 'PLN'; } }
-    if (!E.produkt.value) E.produkt.value = String(t.notatka || '').replace(/\s*XTB#\S+/, '').trim() || (i && i.nazwa) || ''; });
+  // lista transakcji do zaznaczenia (kilka na jednym paragonie); zaznaczenie uzupełnia pola, których nie zmieniałeś ręcznie
+  const hid = form.elements.transakcja, E = form.elements;
+  const box = document.createElement('div'); box.className = 'par-tx';
+  box.innerHTML = (txDost.length > 6 ? '<input type="search" class="par-tx-q" placeholder="Szukaj: data, srebro, panda…">' : '')
+    + `<div class="par-tx-l">${txDost.length ? txDost.map(t => `<label class="par-tx-i" data-q="${esc(txLab(t).toLowerCase())}"><input type="checkbox" value="${esc(t.id)}" ${moje.has(t.id) ? 'checked' : ''}><span>${esc(txLab(t))}</span></label>`).join('')
+      : '<span class="mut">Brak transakcji metali bez paragonu – dodaj kupno metalu w Transakcjach.</span>'}</div><div class="par-tx-s mut"></div>`;
+  hid.closest('label').insertBefore(box, hid.nextSibling);
+  const auto = {};   // ostatnie wartości wpisane automatycznie – pole zmienione ręcznie nie jest nadpisywane
+  const setAuto = (k, v) => { if (v === '' || v === undefined) return; const el = E[k]; if (el.value === '' || el.value === String(auto[k] ?? '')) { el.value = v; auto[k] = String(v); } };
+  if (moje.size) ['ilosc', 'kwota', 'data', 'produkt'].forEach(k => auto[k] = E[k].value); else if (!id) auto.data = E.data.value;   // domyślna data „dziś” może zostać zastąpiona
+  const odswiez = (wypelnij) => {
+    const ids = [...box.querySelectorAll('input[type=checkbox]:checked')].map(c => c.value), tx = ids.map(i => S.transakcje.find(x => x.id === i)).filter(Boolean);
+    hid.value = ids.join(',');
+    const sumQ = tx.reduce((a, t) => a + num(t.ilosc), 0), kw = tx.map(parKwotaTx), sumK = kw.every(k => k !== '') ? Math.round(kw.reduce((a, k) => a + num(k), 0) * 100) / 100 : '';
+    box.querySelector('.par-tx-s').textContent = tx.length > 1 ? `Zaznaczono ${tx.length} transakcje · razem ${nfq.format(sumQ)} szt.${sumK !== '' ? ' · ' + zlPLN(sumK) : ''}` : '';
+    if (!wypelnij || !tx.length) return;
+    const t0 = tx.slice().sort((a, b) => String(b.data).localeCompare(String(a.data)))[0], i0 = S.instrumenty.find(x => x.ticker === t0.ticker);
+    setAuto('data', t0.data); E.kierunek.value = t0.typ === 'SPRZEDAŻ' ? 'Sprzedaż' : 'Zakup'; E.metal.value = parMetalZIns(i0);
+    setAuto('ilosc', Math.round(sumQ * 1e4) / 1e4);
+    if (sumK !== '') { setAuto('kwota', sumK); if (auto.kwota === String(sumK)) E.waluta.value = 'PLN'; }
+    setAuto('produkt', [...new Set(tx.map(t => String(t.notatka || '').replace(/\s*XTB#\S+/, '').trim() || ((S.instrumenty.find(x => x.ticker === t.ticker) || {}).nazwa) || ''))].filter(Boolean).join(', '));
+  };
+  box.addEventListener('change', e => { if (e.target.type === 'checkbox') odswiez(true); });
+  const qEl = box.querySelector('.par-tx-q');
+  if (qEl) qEl.addEventListener('input', () => { const q = qEl.value.toLowerCase().trim(); box.querySelectorAll('.par-tx-i').forEach(l => { l.style.display = !q || l.dataset.q.includes(q) || l.querySelector('input').checked ? '' : 'none'; }); });
+  odswiez(false);
   // pole pliku
   const zone = document.createElement('label'); zone.className = 'full fin-plik';
   const opis = () => plik ? `📎 <b>${esc(plik.name)}</b> <span class="mut">(${nf0.format(plik.size / 1024)} kB – wyśle się po zapisaniu)</span>`
