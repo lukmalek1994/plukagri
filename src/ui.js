@@ -743,7 +743,7 @@ function wireNbp(form, dateKey, tickerKey) {
     const d = form.elements[dateKey].value, t = form.elements[tickerKey].value, cur = curOfTicker(t), help = form.querySelector('#help_kurs');
     if (cur === 'PLN') { form.elements.kurs.value = ''; help.textContent = 'Instrument w PLN – kurs niepotrzebny'; return; }
     if (!d) return; help.textContent = `Pobieranie kursu ${cur} z NBP…`;
-    try { const k = await nbpRate(cur, d); form.elements.kurs.value = k; help.textContent = `Kurs średni NBP ${cur} z dnia roboczego przed ${d}`; }
+    try { const k = await nbpRate(cur, d); form.elements.kurs.value = k; form.elements.kurs.dispatchEvent(new Event('input', { bubbles: true })); help.textContent = `Kurs średni NBP ${cur} z dnia roboczego przed ${d}`; }
     catch (e) { help.textContent = 'Nie udało się pobrać kursu – wpisz ręcznie'; }
   };
   form.elements[dateKey].addEventListener('change', upd); form.elements[tickerKey].addEventListener('change', upd);
@@ -760,14 +760,24 @@ function editTransakcja(id, strategia, preset) {
     { k: 'strategia', l: 'Strategia', t: 'select', o: S.strategie.map(s => s.nazwa) },
     { k: 'ticker', l: 'Instrument', t: 'select', o: S.instrumenty.map(i => [i.ticker, `${i.ticker} – ${i.nazwa} (${i.waluta})`]) },
     { k: 'ilosc', l: 'Ilość', t: 'number' }, { k: 'cena', l: 'Cena za sztukę (waluta instrumentu)', t: 'number' },
+    { k: 'walCeny', l: 'W jakiej walucie wpisujesz cenę i prowizję', t: 'select', o: [['', 'waluta instrumentu'], ['PLN', 'PLN']], full: 1, help: ' ' },
     { k: 'wartosc', l: 'Wartość łącznie (PLN)', t: 'number', help: 'Kupno: ile zapłaciłeś za wszystkie obligacje. Sprzedaż/wykup: ile dostałeś.' },
     { k: 'prowizja', l: 'Prowizja (waluta instrumentu)', t: 'number', ph: '0' }, { k: 'kurs', l: 'Kurs NBP (D-1)', t: 'number', help: 'Pobiera się automatycznie z NBP' },
     { k: 'zakup', l: 'Zamyka zakup (tylko sprzedaż)', t: 'select', o: lotyOpc, full: 1, help: 'Pokazuje w aplikacji, który zakup zamykasz. Podatek PIT-38 i tak liczy się metodą FIFO (wymóg ustawy).' },
     { k: 'notatka', l: 'Notatka', full: 1 },
-  ], { ...t, wartosc: t.wartosc ?? (id && isOS(S.instrumenty.find(i => i.ticker === t.ticker)) ? r2(num(t.ilosc) * num(t.cena) + num(t.prowizja)) : '') }, o => {
+  ], { ...t, walCeny: !id && (CFG.walCeny || {})[t.ticker] === 'PLN' ? 'PLN' : '', wartosc: t.wartosc ?? (id && isOS(S.instrumenty.find(i => i.ticker === t.ticker)) ? r2(num(t.ilosc) * num(t.cena) + num(t.prowizja)) : '') }, o => {
     if (!o.data || !o.ticker || !(o.ilosc > 0)) return 'Uzupełnij datę, instrument i ilość';
     if (o.typ === 'KUPNO') o.zakup = '';
     const ins = S.instrumenty.find(i => i.ticker === o.ticker);
+    // cena wpisana w złotych dla instrumentu w innej walucie → przelicz po kursie NBP (D-1); koszt w PLN do PIT zostaje dokładnie taki, jak zapłaciłeś
+    const curI = (ins && ins.waluta) || 'PLN', wPLN = o.walCeny === 'PLN' && curI !== 'PLN' && !isOS(ins);
+    if (wPLN) {
+      if (!(o.kurs > 0)) return 'Brak kursu NBP – poczekaj, aż się pobierze, albo wpisz go ręcznie';
+      if (has(o.cena)) o.cena = Math.round(o.cena / o.kurs * 1e6) / 1e6;
+      if (has(o.prowizja) && o.prowizja !== '') o.prowizja = Math.round(num(o.prowizja) / o.kurs * 1e6) / 1e6;
+    }
+    if (curI !== 'PLN' && !isOS(ins)) { CFG.walCeny = CFG.walCeny || {}; CFG.walCeny[o.ticker] = wPLN ? 'PLN' : ''; saveCfg(); }   // zapamiętaj wybór dla tego instrumentu
+    delete o.walCeny;
     if (isOS(ins)) {
       if (!(o.wartosc > 0)) return 'Podaj wartość łącznie (PLN)';
       // nowy zakup przy wpisanej już aktualnej wartości: dokładamy go po cenie zakupu, żeby nie zmienić wyceny starszych obligacji
@@ -783,6 +793,20 @@ function editTransakcja(id, strategia, preset) {
     [['cena', !os], ['prowizja', !os], ['kurs', !os], ['wartosc', os]].forEach(([k, on]) => { form.elements[k].closest('label').style.display = on ? '' : 'none'; });
     form.elements.ilosc.closest('label').firstChild.textContent = os ? 'Ilość obligacji (szt.)' : 'Ilość'; };
   form.elements.ticker.addEventListener('change', showOS); showOS();
+  // wybór waluty ceny: waluta instrumentu albo PLN (przeliczane po kursie NBP przy zapisie)
+  const E = form.elements, lab = k => E[k].closest('label').firstChild;
+  const walUpd = () => {
+    const ins = S.instrumenty.find(i => i.ticker === E.ticker.value), cur = (ins && ins.waluta) || 'PLN', os = isOS(ins), pokaz = cur !== 'PLN' && !os;
+    E.walCeny.closest('label').style.display = pokaz ? '' : 'none';
+    E.walCeny.options[0].textContent = `${cur} – waluta instrumentu`; E.walCeny.options[1].textContent = 'PLN – zapłaciłem w złotych (przeliczę po kursie NBP)';
+    if (!pokaz) E.walCeny.value = '';
+    const w = E.walCeny.value === 'PLN' ? 'PLN' : cur;
+    lab('cena').textContent = `Cena za sztukę (${w})`; lab('prowizja').textContent = `Prowizja (${w})`;
+    const h = form.querySelector('#help_walCeny'), k = num(E.kurs.value), c = num(E.cena.value), q = num(E.ilosc.value);
+    h.textContent = w === 'PLN' && pokaz ? (k > 0 && c > 0 ? `= ${nf2.format(c / k)} ${cur} za sztukę po kursie ${String(k).replace('.', ',')}${q > 0 ? ` · razem ${nf2.format(c * q)} zł` : ''}` : 'Cena zapisze się w ' + cur + ' po kursie NBP z pola obok') : '';
+  };
+  E.walCeny.addEventListener('change', walUpd); E.ticker.addEventListener('change', () => { if ((CFG.walCeny || {})[E.ticker.value] === 'PLN' && !id) E.walCeny.value = 'PLN'; walUpd(); });
+  form.addEventListener('input', walUpd); walUpd();
 }
 function editDywidenda(id, strategia) {
   const d = S.dywidendy.find(x => x.id === id) || { data: todayStr(), strategia: strategia || (S.strategie[0] || {}).nazwa, ticker: (S.instrumenty[0] || {}).ticker };
