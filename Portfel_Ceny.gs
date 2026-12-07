@@ -149,6 +149,10 @@ function onOpen() {
     .addItem('🪙 Sprawdź sklepy teraz', 'MONITOR_SKLEPOW')
     .addItem('🪙 Wyślij testowe powiadomienie', 'TEST_POWIADOMIENIA')
     .addItem('🪙 Wyłącz monitor sklepów', 'WYLACZ_MONITOR')
+    .addSeparator()
+    .addItem('📈 Włącz codzienny zapis historii', 'WLACZ_HISTORIE')
+    .addItem('📈 Zapisz historię teraz', 'ZAPISZ_HISTORIE_TERAZ')
+    .addItem('📈 Wyłącz codzienny zapis historii', 'WYLACZ_HISTORIE')
     .addToUi();
 }
 function WLACZ_ALERTY() {
@@ -485,4 +489,63 @@ function monWyslij_(u, lista) {
     try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), '🪙 Monitor sklepów: ' + fmt(lista[0]).slice(0, 120) + (lista.length > 1 ? ' (+' + (lista.length - 1) + ')' : ''),
       lista.map(function (x) { return fmt(x) + '\n  ' + x.url; }).join('\n\n') + '\n\nArkusz: ' + SpreadsheetApp.getActive().getUrl() + '\n(Monitor sklepów w Twoim arkuszu „Portfel”. Wyłączysz w menu Portfel → Wyłącz monitor sklepów.)'); } catch (e) {}
   }
+}
+
+
+/* =====================================================================
+ * CODZIENNY ZAPIS HISTORII (bez otwierania aplikacji)
+ * Aplikacja zapisuje w zakładce „Wycena (skrypt)” ilości pozycji i stałe kwoty (gotówka, obligacje,
+ * ceny ręczne). Skrypt codziennie ok. 23:00 pobiera bieżące ceny i kursy z Yahoo, liczy wartość
+ * portfela i dopisuje dzień do zakładki „Historia” – tylko gdy aplikacja tego dnia nic nie zapisała.
+ * Włączasz raz: menu Portfel → 📈 Włącz codzienny zapis historii.
+ * ===================================================================== */
+function WLACZ_HISTORIE() {
+  WYLACZ_HISTORIE(true);
+  ScriptApp.newTrigger('ZAPISZ_HISTORIE').timeBased().everyDays(1).atHour(23).create();
+  var w = ZAPISZ_HISTORIE();
+  try { SpreadsheetApp.getUi().alert('Codzienny zapis historii włączony (ok. 23:00).\n\nTeraz: ' + w); } catch (e) {}
+}
+function WYLACZ_HISTORIE(cicho) {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'ZAPISZ_HISTORIE') ScriptApp.deleteTrigger(t); });
+  if (!cicho) try { SpreadsheetApp.getUi().alert('Codzienny zapis historii wyłączony.'); } catch (e) {}
+}
+function ZAPISZ_HISTORIE_TERAZ() { var w = ZAPISZ_HISTORIE(); try { SpreadsheetApp.getUi().alert(w); } catch (e) {} }
+
+function ZAPISZ_HISTORIE() {
+  var ss = SpreadsheetApp.getActive(), tz = ss.getSpreadsheetTimeZone();
+  var dzis = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  var wyc = ss.getSheetByName('Wycena (skrypt)'), hist = ss.getSheetByName('Historia');
+  if (!wyc || wyc.getLastRow() < 2) return 'Brak zakładki „Wycena (skrypt)” – otwórz raz aplikację (zaktualizowaną), żeby ją utworzyła.';
+  if (!hist) return 'Brak zakładki „Historia”.';
+  var hv = hist.getLastRow() > 1 ? hist.getRange(2, 1, hist.getLastRow() - 1, 1).getValues() : [];
+  var maDzis = hv.some(function (r) { var d = r[0]; return (d instanceof Date ? Utilities.formatDate(d, tz, 'yyyy-MM-dd') : String(d).slice(0, 10)) === dzis; });
+  if (maDzis) return 'Dzień ' + dzis + ' jest już zapisany (aplikacja albo wcześniejszy zapis) – nic nie zmieniam.';
+
+  var v = wyc.getDataRange().getValues(), kursy = {}, wart = 0, kapital = 0, wartApp = 0, konta = {}, strat = {}, uwagi = [];
+  var fx = function (cur, kApp) {
+    if (!cur || cur === 'PLN') return 1;
+    if (kursy[cur] === undefined) { var k = kursPLN_(cur); kursy[cur] = (k && kApp && (k / kApp > 1.3 || k / kApp < 0.7)) ? Number(kApp) : (k || Number(kApp) || 0); }
+    return kursy[cur];
+  };
+  v.slice(1).forEach(function (r) {
+    var typ = String(r[0]), st = String(r[1] || ''), kn = String(r[2] || ''), sym = String(r[4] || ''), cur = String(r[5] || 'PLN');
+    var q = Number(r[6]) || 0, cApp = Number(r[7]) || 0, kApp = Number(r[8]) || 0;
+    if (typ === 'KAPITAŁ') { kapital = cApp; return; }
+    if (typ === 'WARTOŚĆ') { wartApp = cApp; return; }
+    if (typ !== 'CENA' && typ !== 'STAŁA' && typ !== 'GOTÓWKA') return;
+    var cena = cApp;
+    if (typ === 'CENA') { var c = cenaSpójna_(sym, cApp); if (!c) uwagi.push(sym); cena = c || cApp; }
+    var pln = q * cena * fx(cur, kApp);
+    wart += pln;
+    if (kn) konta[kn] = (konta[kn] || 0) + pln;
+    if (st && typ !== 'GOTÓWKA') strat[st] = (strat[st] || 0) + pln;
+  });
+  if (!(wart > 0)) return 'Nie udało się policzyć wartości portfela – nic nie zapisuję.';
+  if (wartApp > 0 && (wart / wartApp > 1.4 || wart / wartApp < 0.6)) return 'Wyliczona wartość (' + Math.round(wart) + ' zł) za bardzo odbiega od ostatniej z aplikacji (' + Math.round(wartApp) + ' zł) – pomijam dzień, żeby nie psuć wykresu.';
+  var r2 = function (x) { return Math.round(x * 100) / 100; }, mapa = function (o) { var m = {}; Object.keys(o).forEach(function (k) { if (r2(o[k])) m[k] = r2(o[k]); }); return JSON.stringify(m); };
+  var row = hist.getLastRow() + 1;
+  hist.getRange(row, 1).setNumberFormat('@');
+  hist.getRange(row, 4, 1, 2).setNumberFormat('@');
+  hist.getRange(row, 1, 1, 5).setValues([[dzis, r2(wart), r2(kapital), mapa(konta), mapa(strat)]]);
+  return 'Zapisano ' + dzis + ': ' + Math.round(wart).toLocaleString('pl-PL') + ' zł' + (uwagi.length ? ' (bez bieżącej ceny, użyto ceny z aplikacji: ' + uwagi.join(', ') + ')' : '') + '.';
 }

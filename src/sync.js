@@ -161,9 +161,47 @@ async function afterLogin() {
   setTimeout(() => refreshAutoPrices().catch(() => {}), 5000);   // ceny z GOOGLEFINANCE liczą się kilka sekund
   setTimeout(() => { if (typeof odswiezBenchmarki === 'function') odswiezBenchmarki(false); }, 9000);
 }
+/* ---------- zakładka „Wycena (skrypt)”: przepis na wycenę portfela bez otwierania aplikacji ----------
+   Skrypt Portfel_Ceny.gs (ZAPISZ_HISTORIE, codziennie wieczorem) bierze stąd ilości i stałe kwoty,
+   pobiera bieżące ceny i kursy z Yahoo i dopisuje dzień do zakładki Historia – tylko gdy aplikacja tego dnia nie zapisała. */
+function wycenaRows() {
+  const CP = calcPLN(), r6 = v => Math.round(v * 1e6) / 1e6, r2 = v => Math.round(v * 100) / 100;
+  const rows = [['Typ', 'Strategia', 'Konto', 'Ticker', 'Symbol Yahoo', 'Waluta', 'Ilość', 'Cena (aplikacja)', 'Kurs (aplikacja)']];
+  CP.pozycje.forEach(p => {
+    const i = S.instrumenty.find(x => x.ticker === p.ticker) || {}, y = yahooOf(p.ticker), kurs = r6(CP.rateNow(p.waluta) || 1);
+    if (p.os || has(i.cena) || !y || !p.cena) rows.push(['STAŁA', p.strategia, p.konto, p.ticker, '', p.waluta, 1, r2(p.wartosc), kurs]);   // obligacje, cena ręczna, brak notowań
+    else rows.push(['CENA', p.strategia, p.konto, p.ticker, y, p.waluta, r6(p.wartosc / p.cena), r6(p.cena), kurs]);   // ilość × przewalutowanie
+  });
+  const got = S.konta.map(k => { const kc = CP.konta.find(x => x.nazwa === k.nazwa) || {}; return { k, kw: kc.gotowkaKwota || 0 }; });
+  got.forEach(({ k, kw }) => { if (kw) rows.push(['GOTÓWKA', '', k.nazwa, '', '', k.waluta || 'PLN', 1, r2(kw), r6(CP.rateNow(k.waluta) || 1)]); });
+  rows.push(['KAPITAŁ', '', '', '', '', 'PLN', 1, r2(CP.kapital), 1]);
+  rows.push(['WARTOŚĆ', '', '', '', '', 'PLN', 1, r2(CP.wartosc), 1]);
+  rows.push(['ZAPISANO', '', '', '', '', '', '', todayStr(), '']);
+  return rows;
+}
+async function zapiszWycene() {
+  if (CFG.demo || !CFG.sheetId || !SYNC.token || !C) return;
+  const rows = wycenaRows(), sig = JSON.stringify(rows.slice(0, -1));
+  CFG.wycSig = CFG.wycSig || {}; if (CFG.wycSig[CFG.sheetId] === sig) return;
+  const sh = 'Wycena (skrypt)';
+  try { await gapi('POST', `${SHEETS}/${CFG.sheetId}:batchUpdate`, { requests: [{ addSheet: { properties: { title: sh, gridProperties: { frozenRowCount: 1 } } } }] }); } catch (e) {}
+  await gapi('POST', `${SHEETS}/${CFG.sheetId}/values:batchClear`, { ranges: [`'${sh}'!A1:Z2000`] });
+  await gapi('POST', `${SHEETS}/${CFG.sheetId}/values:batchUpdate`, { valueInputOption: 'RAW', data: [{ range: `'${sh}'!A1`, values: rows }] });
+  CFG.wycSig[CFG.sheetId] = sig; saveCfg();
+}
+/* historia: dni z arkusza (np. dopisane przez skrypt) + lokalne – lokalny zapis danego dnia wygrywa */
+function scalHistorie(data) {
+  const m = {}; data.forEach(h => { m[String(h.data).slice(0, 10)] = h; }); S.historia.forEach(h => { m[String(h.data).slice(0, 10)] = h; });
+  S.historia = Object.values(m).sort((x, y) => String(x.data).localeCompare(String(y.data)));
+}
+async function pullHistoriaDoScalenia() {
+  const res = await gapi('GET', `${SHEETS}/${CFG.sheetId}/values/${encodeURIComponent("'Historia'!A1:Z5000")}?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER`);
+  const data = fromRows('historia', res.values || []); if (data && data.length) scalHistorie(data);
+}
 async function pullAll() {
   if (CFG.demo) return;
-  const names = Object.keys(TABLES).filter(n => !DIRTY.has(n));   // lokalne niezapisane zmiany mają pierwszeństwo
+  // lokalne niezapisane zmiany mają pierwszeństwo; historię zawsze scalamy (dni dopisane przez skrypt w arkuszu nie mogą zniknąć)
+  const names = Object.keys(TABLES).filter(n => !DIRTY.has(n) || n === 'historia');
   if (!names.length) return;
   const q = names.map(n => 'ranges=' + encodeURIComponent(`'${TABLES[n].sheet}'!A1:Z5000`)).join('&');
   const res = await gapi('GET', `${SHEETS}/${CFG.sheetId}/values:batchGet?${q}&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER`);
@@ -172,6 +210,7 @@ async function pullAll() {
     const name = names[i], rows = vr.values || [];
     if (rows.length <= 1 && name !== 'ustawienia') { if ((S[name] || []).length) DIRTY.add(name); return; }  // pusty arkusz -> wyślij lokalne
     const data = fromRows(name, rows); if (!data) return;
+    if (name === 'historia' && DIRTY.has('historia')) { scalHistorie(data); any = true; return; }
     if (name === 'ustawienia') { S.ustawienia = Object.assign(S.ustawienia, data, { kursy: Object.assign({}, S.ustawienia.kursy, data.kursy) }); }
     else if (name === 'instrumenty') {
       S.instrumenty = data.map(o => { const c = String(o.cenaAuto); o.cenaAuto = typeof o.cenaAuto === 'number' ? o.cenaAuto : ''; return o; });
@@ -190,6 +229,7 @@ async function pushDirty() {
   const names = [...DIRTY], ver = Object.fromEntries(names.map(n => [n, DVER[n] || 0]));
   try {
     setSync('busy', 'Zapisywanie w Google Sheets…');
+    if (names.includes('historia')) await pullHistoriaDoScalenia();   // nie nadpisuj dni zapisanych w arkuszu przez skrypt
     await gapi('POST', `${SHEETS}/${CFG.sheetId}/values:batchClear`, { ranges: names.map(n => `'${TABLES[n].sheet}'!A1:Z5000`) });
     await gapi('POST', `${SHEETS}/${CFG.sheetId}/values:batchUpdate`, { valueInputOption: 'RAW',
       data: names.map(n => ({ range: `'${TABLES[n].sheet}'!A1`, values: toRows(n) })) });
@@ -201,6 +241,7 @@ async function pushDirty() {
       if (vals.length) await gapi('POST', `${SHEETS}/${CFG.sheetId}/values:batchUpdate`, { valueInputOption: 'USER_ENTERED', data: [{ range: `'Instrumenty'!${col}2`, values: vals }] });
     }
     names.forEach(n => { if ((DVER[n] || 0) === ver[n]) DIRTY.delete(n); }); saveLocal();
+    if (names.includes('historia')) try { await zapiszWycene(); } catch (e) { console.warn('Wycena:', e); }
     try { await buildSummary(false); } catch (e) { console.warn('Podsumowanie:', e); }
     try { await buildAnalizy(false); } catch (e) { console.warn('Analizy:', e); }
     setSync('ok', 'Zapisano w Google Sheets ✓ ' + new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }));
