@@ -92,6 +92,12 @@ function toggleSec(id) {
   CFG.navSec = CFG.navSec || {};
   CFG.navSec[id] = !(CFG.navSec[id] ?? id !== 'konta'); saveCfg(); renderNav();
 }
+/* zwijana karta: stan zapamiętany w CFG.zwin (domyślnie zwinięta) */
+function zwijana(key, tytul, podsum, opis, body) {
+  const zw = (CFG.zwin || {})[key] !== false;
+  return `<div class="card zw${zw ? ' zw-on' : ''}" style="margin-top:16px"><h3 class="zw-h" onclick="toggleZwin('${key}')"><span class="zw-ar">${zw ? '▸' : '▾'}</span>${tytul} <small>${zw ? podsum + ' · kliknij, aby rozwinąć' : opis}</small></h3>${zw ? '' : body}</div>`;
+}
+function toggleZwin(key) { CFG.zwin = CFG.zwin || {}; CFG.zwin[key] = (CFG.zwin[key] === false); saveCfg(); render(); }
 function toggleNav(id) { CFG.navClosed = CFG.navClosed || {}; CFG.navClosed[id] = !CFG.navClosed[id]; saveCfg(); renderNav(); }
 const KICON = { 'Opodatkowane': '▣', 'IKE': '◈', 'IKZE': '◈', 'Poza PIT-38': '◇' };
 function renderSyncBadge() {
@@ -432,7 +438,7 @@ function vStrategia() {
       ${kpi('Zysk zrealizowany', pl(s.zrealizowany), s.zamkniete.length + ' sprzedaży')}${kpi('Dywidendy netto', zl(s.dywidendyNetto), s.dywidendy.length + ' wypłat')}
       ${kpi('Wynik łączny', pl(s.wynik), pp(wynikPct) + ' od kosztu')}${s.wolne !== null ? kpi('Wolne środki', money(s.wolne, s.walutaKonta), 'z kapitału ' + money(num(s.kapital), s.walutaKonta)) : ''}</div>
     <div class="card"><h3>Otwarte pozycje <small>kliknij pozycję, aby zobaczyć poszczególne zakupy</small></h3>${pozTbl}</div>
-    <div class="card" style="margin-top:16px"><h3>Zamknięte pozycje <small>rozwiń, aby zobaczyć, z których zakupów pochodzi sprzedaż · „cofnij” usuwa sprzedaż</small></h3>${zamTbl}</div>
+    ${zwijana('zam', 'Zamknięte pozycje', `${s.zamkniete.length} ${s.zamkniete.length === 1 ? 'sprzedaż' : [2, 3, 4].includes(s.zamkniete.length % 10) && ![12, 13, 14].includes(s.zamkniete.length % 100) ? 'sprzedaże' : 'sprzedaży'} · zysk ${pl(s.zrealizowany)}`, 'rozwiń sprzedaż, aby zobaczyć, z których zakupów pochodzi · „cofnij” usuwa sprzedaż', zamTbl)}
     <div class="grid g2e" style="margin-top:16px"><div class="card"><h3>Dywidendy<span class="sp"></span><button class="btn sm ghost" onclick="editDywidenda(null,'${esc(s.nazwa)}')">＋ Dywidenda</button></h3>${dywTbl}</div><div class="card"><h3>Struktura strategii</h3>${struktura}</div></div>
     <div class="card" style="margin-top:16px"><h3>Transakcje strategii</h3>${txTbl}</div>`,
     `<button class="btn ghost" onclick="editStrategia('${s.id}')">Edytuj strategię</button><button class="btn" onclick="editTransakcja(null,'${esc(s.nazwa)}')">＋ Transakcja</button>`];
