@@ -132,7 +132,61 @@ function render() {
   $('#title').innerHTML = `${esc(title)}<small>${sub || ''}</small>`;
   $('#topActions').innerHTML = walutaSeg() + (actions || `<button class="btn" onclick="editTransakcja()">＋ Transakcja</button>`);
   $('#view').innerHTML = demoBanner() + body;
+  try { kartyUrzadz(); } catch (e) { console.warn('karty:', e); }
   alertyPowiadom();
+}
+
+/* ---------- karty na każdej stronie: zwijanie (▾/▸) i przestawianie (przeciągnij za ⠿) ----------
+   stan per strona: CFG.kZw['strona|tytuł'] = true (zwinięta), CFG.kOrd['strona'] = [tytuły w kolejności] */
+let KARTA_DRAG = null;
+function kartaKlucz(h3) {
+  const c = h3.cloneNode(true); c.querySelectorAll('small,button,select,input,a,.seg,.k-ctl,.zw-ar,.sp').forEach(x => x.remove());
+  return c.textContent.replace(/\s+/g, ' ').trim() || 'karta';
+}
+function kartyUrzadz() {
+  const view = $('#view'), strona = ROUTE;
+  const top = [...view.querySelectorAll('.card')].filter(c => !c.parentElement.closest('.card'));
+  // karta bez nagłówka (np. sama tabela): dostaje krótki nagłówek, żeby dało się ją zwinąć i przestawić – tylko gdy na stronie jest kilka kart
+  if (top.length > 1) top.filter(c => !c.querySelector(':scope > h3')).forEach(c => {
+    const t = c.querySelector(':scope > .row b, :scope > .row strong, :scope > h4');
+    const nazwa = t ? t.textContent.trim() : (($('#title').firstChild || {}).textContent || 'Lista').trim();
+    if (t && t.closest('.row') && t.closest('.row').children.length <= 2) t.remove();
+    c.insertAdjacentHTML('afterbegin', `<h3 class="k-auto">${esc(nazwa)}</h3>`);
+  });
+  const cards = top.filter(c => c.querySelector(':scope > h3'));
+  if (!cards.length) return;
+  const seen = {};
+  cards.forEach(c => { let k = kartaKlucz(c.querySelector(':scope > h3')); seen[k] = (seen[k] || 0) + 1; if (seen[k] > 1) k += ' #' + seen[k]; c.dataset.karta = k; });
+  // kolejność: karty zamieniają się miejscami (sloty zostają – układ siatki się nie psuje)
+  const ord = ((CFG.kOrd || {})[strona] || []).filter(k => cards.some(c => c.dataset.karta === k));
+  if (ord.length) {
+    const want = [...ord, ...cards.map(c => c.dataset.karta).filter(k => !ord.includes(k))].map(k => cards.find(c => c.dataset.karta === k));
+    const marg = cards.map(c => c.style.marginTop), marks = cards.map(c => { const m = document.createComment('k'); c.before(m); return m; });
+    want.forEach((c, i) => { marks[i].replaceWith(c); c.style.marginTop = marg[i]; });
+  }
+  [...view.querySelectorAll('.card[data-karta]')].forEach(c => {
+    const k = c.dataset.karta, h3 = c.querySelector(':scope > h3'), wlasne = c.classList.contains('zw');   // „zw” = karta ze swoim zwijaniem
+    const zw = !wlasne && !!(CFG.kZw || {})[strona + '|' + k];
+    c.classList.toggle('k-zw', zw);
+    const ctl = document.createElement('span'); ctl.className = 'k-ctl';
+    ctl.innerHTML = (wlasne ? '' : `<button type="button" class="k-btn" title="${zw ? 'Rozwiń' : 'Zwiń'}">${zw ? '▸' : '▾'}</button>`)
+      + `<span class="k-btn k-uch" draggable="true" title="Przeciągnij, aby przestawić kartę · dwuklik: przywróć domyślny układ tej strony">⠿</span>`;
+    h3.appendChild(ctl);
+    const btn = ctl.querySelector('button');
+    if (btn) btn.onclick = e => { e.stopPropagation(); CFG.kZw = CFG.kZw || {}; const kk = strona + '|' + k; if (CFG.kZw[kk]) delete CFG.kZw[kk]; else CFG.kZw[kk] = true; saveCfg(); render(); };
+    const uch = ctl.querySelector('.k-uch');
+    uch.onclick = e => e.stopPropagation();
+    uch.ondblclick = e => { e.stopPropagation(); if (CFG.kOrd) delete CFG.kOrd[strona]; saveCfg(); render(); toast('Przywrócono domyślny układ strony'); };
+    uch.addEventListener('dragstart', e => { e.stopPropagation(); KARTA_DRAG = k; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', k);
+      try { e.dataTransfer.setDragImage(c, 24, 18); } catch (er) {} setTimeout(() => c.classList.add('k-drag'), 0); });
+    uch.addEventListener('dragend', () => { KARTA_DRAG = null; document.querySelectorAll('.k-drag,.k-over').forEach(x => x.classList.remove('k-drag', 'k-over')); });
+    c.addEventListener('dragover', e => { if (!KARTA_DRAG || KARTA_DRAG === k) return; e.preventDefault(); document.querySelectorAll('.k-over').forEach(x => x !== c && x.classList.remove('k-over')); c.classList.add('k-over'); });
+    c.addEventListener('dragleave', e => { if (!c.contains(e.relatedTarget)) c.classList.remove('k-over'); });
+    c.addEventListener('drop', e => { if (!KARTA_DRAG || KARTA_DRAG === k) return; e.preventDefault(); e.stopPropagation();
+      const list = [...view.querySelectorAll('.card[data-karta]')].map(x => x.dataset.karta), from = list.indexOf(KARTA_DRAG), to = list.indexOf(k);
+      if (from < 0 || to < 0) return; list.splice(from, 1); list.splice(to, 0, KARTA_DRAG);
+      CFG.kOrd = CFG.kOrd || {}; CFG.kOrd[strona] = list; KARTA_DRAG = null; saveCfg(); render(); });
+  });
 }
 
 /* ---------- kokpit: kliknięcie w klasę aktywów pokazuje jej składniki ---------- */

@@ -129,3 +129,14 @@ tr.drop-before td{box-shadow:inset 0 2px 0 #1565c0}tr.drop-after td{box-shadow:i
 
 th.srt{cursor:pointer;user-select:none}th.srt:hover{color:var(--text,#0f172a)}
 .srt-i{margin-left:4px;font-size:10px;opacity:.35}th.srt-on .srt-i{opacity:1;color:var(--accent,#1565c0)}th.srt:hover .srt-i{opacity:.7}
+
+.k-ctl{margin-left:auto;display:inline-flex;gap:2px;align-items:center;flex-shrink:0}
+.card h3 .sp ~ .k-ctl{margin-left:6px}
+.k-btn{border:0;background:transparent;color:#94a3b8;font-size:13px;line-height:1;padding:4px 6px;border-radius:6px;cursor:pointer;font-family:inherit}
+.k-btn:hover{background:#f1f5f9;color:var(--text,#0f172a)}
+.k-uch{cursor:grab;font-size:15px;opacity:.6}.card:hover .k-uch{opacity:1}
+.card.k-zw > :not(h3){display:none!important}.card.k-zw > h3{margin-bottom:0}
+.card.k-drag{opacity:.4}
+.card.k-over{outline:2px dashed var(--accent,#1565c0);outline-offset:3px}
+.card h3{flex-wrap:wrap}.card.k-zw{align-self:start}
+.card.k-zw > h3 > :not(.k-ctl):not(small){display:none}
