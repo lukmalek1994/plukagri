@@ -266,7 +266,9 @@ function histSeries(SV = S, konto = '') {
   let h = histPoints(SV);
   if (RANGE !== 'all' && h.length) { const days = { '1w': 7, '1m': 31, '3m': 92, '1r': 366, 'ytd': 0 }[RANGE];
     const from = RANGE === 'ytd' ? new Date().getFullYear() + '-01-01' : new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
-    h = h.filter(x => x.d >= from); }
+    const prev = h.filter(x => x.d < from).slice(-1)[0];   // ostatni zapis sprzed okna – start wykresu od znanej wartości (luki w historii, gdy aplikacja nie była otwierana)
+    h = h.filter(x => x.d >= from);
+    if (prev) h.unshift({ ...prev, d: from }); }
   return h;
 }
 const localIso = t => { const d = new Date(t); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
