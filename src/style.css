@@ -126,3 +126,6 @@ tr.drop-before td{box-shadow:inset 0 2px 0 #1565c0}tr.drop-after td{box-shadow:i
 .zw-h{cursor:pointer;user-select:none}.zw-h:hover{color:var(--accent,#1565c0)}
 .zw-ar{display:inline-block;width:16px;color:#94a3b8;font-size:12px}
 .card.zw-on h3{margin-bottom:0}
+
+th.srt{cursor:pointer;user-select:none}th.srt:hover{color:var(--text,#0f172a)}
+.srt-i{margin-left:4px;font-size:10px;opacity:.35}th.srt-on .srt-i{opacity:1;color:var(--accent,#1565c0)}th.srt:hover .srt-i{opacity:.7}

@@ -173,9 +173,43 @@ function pokazKlase(i, keep) {
 
 /* ---------- elementy ---------- */
 const kpi = (l, v, s = '', cls = '') => `<div class="kpi ${cls}"><div class="l">${l}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
+/* sortowanie tabel: klik w nagłówek kolumny (data / nazwa / kwota); wybór zapamiętany per tabela */
+const TBL_KEYS = [];
+const tblTxt = h => String(h ?? '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;|\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+function tblSortVal(c, r) {
+  if (c.s) return c.s(r);
+  const t = tblTxt(c.f(r));
+  if (/^\d{4}-\d{2}-\d{2}/.test(t)) return t;
+  const m = t.replace(/(\d)[\s\u202f](?=\d{3}\b)/g, '$1').match(/^[+\-−]?\d+(,\d+)?/);
+  if (m) return parseFloat(m[0].replace('−', '-').replace(',', '.'));
+  return t.toLowerCase();
+}
+function sortTbl(n, i) {
+  const key = TBL_KEYS[n]; if (!key) return; CFG.sort = CFG.sort || {}; const cur = CFG.sort[key];
+  CFG.sort[key] = cur && cur.i === i ? { i, dir: cur.dir === 'asc' ? 'desc' : 'asc' } : { i, dir: 'start' };
+  saveCfg(); render();
+}
 function table(cols, rows, opts = {}) {
   if (!rows.length) return `<div class="empty">${opts.empty || 'Brak danych'}</div>`;
-  const th = cols.map(c => `<th class="${c.n ? 'n' : ''}">${c.h}</th>`).join('');
+  const sortuj = !opts.drag && !opts.nosort && rows.length > 1;
+  let tk = -1, so = null;
+  if (sortuj) {
+    const key = ROUTE + '|' + cols.map(c => tblTxt(c.h)).join('|');
+    tk = TBL_KEYS.indexOf(key); if (tk < 0) tk = TBL_KEYS.push(key) - 1;
+    so = (CFG.sort || {})[key];
+    const c = so && cols[so.i];
+    if (c && tblTxt(c.h)) {
+      const v = rows.map(r => [tblSortVal(c, r), r]);
+      // pierwszy klik: daty i liczby od największej (najnowsze na górze), tekst od A do Z
+      if (so.dir === 'start') so.dir = v.some(x => typeof x[0] === 'string' && !/^\d{4}-\d{2}-\d{2}/.test(x[0])) ? 'asc' : 'desc';
+      const sg = so.dir === 'asc' ? 1 : -1;
+      v.sort((a, b) => { const x = a[0], y = b[0]; if (x === y) return 0; if (x === '' || x === null) return 1; if (y === '' || y === null) return -1;
+        return sg * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'pl', { numeric: true })); });
+      rows = v.map(x => x[1]);
+    } else so = null;
+  }
+  const th = cols.map((c, i) => { const can = sortuj && tblTxt(c.h) && c.sort !== false, on = so && so.i === i;
+    return `<th class="${c.n ? 'n' : ''}${can ? ' srt' : ''}${on ? ' srt-on' : ''}" ${can ? `onclick="sortTbl(${tk},${i})" title="Sortuj"` : ''}>${c.h}${can ? `<span class="srt-i">${on ? (so.dir === 'asc' ? '▲' : '▼') : '↕'}</span>` : ''}</th>`; }).join('');
   const X = opts.expand;   // { key: r => klucz, sub: r => [wiersze], cols: [kolumny wierszy podrzędnych] }
   const tr = rows.map(r => {
     const k = X && X.key(r), open = X && ROZW.has(k), subs = X ? X.sub(r) : [];
@@ -429,9 +463,9 @@ function vStrategia() {
     { h: 'Zysk ' + WL(), n: 1, f: r => `${pl(r.zyskPLN)}<br>${pp(r.kosztPLN ? r.zyskPLN / r.kosztPLN : 0)}` }, { h: '', f: r => `<span class="akcje"><button class="btn sm ghost" onclick="cofnijSprzedaz('${r.id}')">↶ Cofnij</button> <a onclick="editTransakcja('${r.id}')">edytuj</a></span>` },
   ], s.zamkniete.slice().reverse(), { empty: 'Brak zamkniętych pozycji', expand: { key: zamKey, sub: zamSub, cols: zamSubCols(7) } });
   const dywTbl = table([
-    { h: 'Data', f: d => esc(d.data) }, { h: 'Ticker', f: d => esc(d.ticker) }, { h: 'Brutto', n: 1, f: d => money(num(d.brutto), d.waluta) },
+    { h: 'Data', f: d => esc(d.data) }, { h: 'Ticker', f: d => d.ticker ? esc(d.ticker) : '<span class="mut">odsetki</span>' }, { h: 'Brutto', n: 1, f: d => money(num(d.brutto), d.waluta) },
     { h: 'Netto ' + WL(), n: 1, f: d => zl(d.nettoPLN) }, { h: '', f: d => `<a onclick="editDywidenda('${d.id}')">edytuj</a>` },
-  ], s.dywidendy.slice().reverse(), { empty: 'Brak dywidend' });
+  ], s.dywidendy.slice().sort((a, b) => String(b.data).localeCompare(String(a.data))), { empty: 'Brak dywidend' });
   const txTbl = table(txCols(), txs.slice(0, 50), { empty: 'Brak transakcji' });
   return [s.nazwa, `${esc(s.konto)} · ${esc(s.typ)}${s.opis ? ' · ' + esc(s.opis) : ''}`, `
     <div class="kpis">${kpi('Wartość', zl(s.wartosc, 0), pct(s.udzial) + ' portfela', 'main')}${kpi('Zysk niezrealizowany', pl(s.niezreal), pp(s.niezrealPct))}
@@ -531,7 +565,7 @@ function vDywidendy() {
     <div class="grid g2e"><div class="card"><h3>Netto ${WL()} wg lat</h3>${barChart(years, [{ name: 'Netto', values: years.map(y => byYear[y]), color: '#26A69A' }], { empty: 'Brak dywidend', h: 190 })}</div>
     <div class="kpis" style="align-content:start">${kpi('Łącznie netto', zl(C.dywNetto))}${kpi('Liczba wypłat', rows.length)}${kpi('Do dopłaty w PL (' + new Date().getFullYear() + ')', zl(C.dyw.filter(d => d.rok === new Date().getFullYear()).reduce((a, d) => a + d.doplata, 0)))}</div></div>
     <div class="card" style="margin-top:16px">${table([
-      { h: 'Data', f: d => esc(d.data) }, { h: 'Strategia', f: d => esc(d.strategia) }, { h: 'Ticker', f: d => `<b>${esc(d.ticker)}</b>` },
+      { h: 'Data', f: d => esc(d.data) }, { h: 'Strategia', f: d => esc(d.strategia) }, { h: 'Ticker', f: d => d.ticker ? `<b>${esc(d.ticker)}</b>` : '<span class="mut">odsetki</span>' },
       { h: 'Brutto', n: 1, f: d => money(num(d.brutto), d.waluta) }, { h: 'Podatek u źródła', n: 1, f: d => money(num(d.podatek), d.waluta) },
       { h: 'Kurs', n: 1, f: d => d.waluta === 'PLN' ? '–' : (has(d.kurs) ? num(d.kurs).toFixed(4) : '<span class="warn">brak</span>') },
       { h: 'Netto ' + WL(), n: 1, f: d => zl(d.nettoPLN) }, { h: 'Dopłata PL', n: 1, f: d => d.doplata ? zlPLN(d.doplata) : '–' },
@@ -744,15 +778,16 @@ function modal(title, fields, vals, onSave, onDelete, pre = '') {
   return form;
 }
 const curOfTicker = t => (S.instrumenty.find(i => i.ticker === t) || {}).waluta || 'USD';
-function wireNbp(form, dateKey, tickerKey) {
+function wireNbp(form, dateKey, tickerKey, curFn) {
   const upd = async () => {
-    const d = form.elements[dateKey].value, t = form.elements[tickerKey].value, cur = curOfTicker(t), help = form.querySelector('#help_kurs');
+    const d = form.elements[dateKey].value, t = form.elements[tickerKey].value, cur = curFn ? curFn() : curOfTicker(t), help = form.querySelector('#help_kurs');
     if (cur === 'PLN') { form.elements.kurs.value = ''; help.textContent = 'Instrument w PLN – kurs niepotrzebny'; return; }
     if (!d) return; help.textContent = `Pobieranie kursu ${cur} z NBP…`;
     try { const k = await nbpRate(cur, d); form.elements.kurs.value = k; form.elements.kurs.dispatchEvent(new Event('input', { bubbles: true })); help.textContent = `Kurs średni NBP ${cur} z dnia roboczego przed ${d}`; }
     catch (e) { help.textContent = 'Nie udało się pobrać kursu – wpisz ręcznie'; }
   };
   form.elements[dateKey].addEventListener('change', upd); form.elements[tickerKey].addEventListener('change', upd);
+  if (curFn && form.elements.strategia) form.elements.strategia.addEventListener('change', upd);
   if (!form.elements.kurs.value) upd();
 }
 function editTransakcja(id, strategia, preset) {
@@ -818,15 +853,19 @@ function editDywidenda(id, strategia) {
   const d = S.dywidendy.find(x => x.id === id) || { data: todayStr(), strategia: strategia || (S.strategie[0] || {}).nazwa, ticker: (S.instrumenty[0] || {}).ticker };
   const form = modal(id ? 'Edytuj dywidendę' : 'Nowa dywidenda / odsetki', [
     { k: 'data', l: 'Data wypłaty', t: 'date' }, { k: 'strategia', l: 'Strategia', t: 'select', o: S.strategie.map(s => s.nazwa) },
-    { k: 'ticker', l: 'Instrument', t: 'select', o: S.instrumenty.map(i => [i.ticker, `${i.ticker} (${i.waluta})`]) },
-    { k: 'brutto', l: 'Kwota brutto (waluta instrumentu)', t: 'number' }, { k: 'podatek', l: 'Podatek pobrany u źródła', t: 'number', ph: 'np. 15% z USA' },
+    { k: 'ticker', l: 'Instrument', t: 'select', o: [['', '— odsetki od gotówki (bez instrumentu) —'], ...S.instrumenty.map(i => [i.ticker, `${i.ticker} (${i.waluta})`])] },
+    { k: 'brutto', l: 'Kwota brutto (waluta instrumentu)', t: 'number' }, { k: 'podatek', l: 'Podatek pobrany u źródła', t: 'number', ph: 'np. 15% z USA, 19% od odsetek' },
     { k: 'kurs', l: 'Kurs NBP (D-1)', t: 'number', help: 'Pobiera się automatycznie' }, { k: 'notatka', l: 'Notatka', full: 1 },
   ], d, o => {
     if (!o.data || !has(o.brutto)) return 'Uzupełnij datę i kwotę';
     if (id) Object.assign(d, o); else S.dywidendy.push({ id: uid(), ...o });
-    changed('dywidendy'); toast('Zapisano dywidendę');
+    changed('dywidendy'); toast(o.ticker ? 'Zapisano dywidendę' : 'Zapisano odsetki');
   }, id ? () => { S.dywidendy = S.dywidendy.filter(x => x.id !== id); changed('dywidendy'); } : null);
-  wireNbp(form, 'data', 'ticker');
+  // odsetki (bez instrumentu) są w walucie konta strategii
+  const E = form.elements, walD = () => E.ticker.value ? curOfTicker(E.ticker.value) : (((S.konta.find(k => k.nazwa === ((S.strategie.find(x => x.nazwa === E.strategia.value) || {}).konto)) || {}).waluta) || 'PLN');
+  const lab = () => { E.brutto.closest('label').firstChild.textContent = `Kwota brutto (${walD()}${E.ticker.value ? '' : ' – waluta konta'})`; };
+  E.ticker.addEventListener('change', lab); E.strategia.addEventListener('change', lab); lab();
+  wireNbp(form, 'data', 'ticker', walD);
 }
 function editWplata(id, konto) {
   const w = S.wplaty.find(x => x.id === id) || { data: todayStr(), konto: konto || (S.konta[0] || {}).nazwa };
