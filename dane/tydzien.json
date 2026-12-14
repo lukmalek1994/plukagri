@@ -1,55 +1,49 @@
 {
-  "data": "2026-12-07",
+  "data": "2026-12-14",
   "komentarz": [
-    "Fed (9 grudnia): podwyżka jest w pełni wyceniona – CME FedWatch (5.12) daje 95,6% na 25 pb do 4,00–4,25% i 4,4% na 50 pb, mimo słabego raportu z rynku pracy (4.12: zatrudnienie poza rolnictwem −6 tys. wobec oczekiwanych ok. +90 tys., stopa bezrobocia 4,0%, płace +3,0% r/r – najmniej od prawie 6 lat).",
-    "Rynek nadal zakłada dalsze zacieśnianie w 2027 r.: szansa na kolejną podwyżkę w styczniu wzrosła do ok. 68% (z ok. 64% tydzień wcześniej), a na co najmniej jedną dodatkową podwyżkę do marca – ok. 82%; Nomura prognozuje podwyżki w grudniu, styczniu i marcu. Kluczowy będzie odczyt inflacji CPI za listopad (10.12), dzień po decyzji Fed.",
-    "RPP (2 grudnia) zgodnie z oczekiwaniami utrzymała stopę referencyjną na 3,75%. Prezes Glapiński (3.12) ocenił szanse na podwyżkę na 50/50, najpewniej w I kw. 2027 r., uzależniając ją głównie od cen energii i paliw po wygaśnięciu osłon; ING widzi pierwszą podwyżkę w marcu, BNP Paribas – jedną w I kw., PKO BP i część banków – brak podwyżek.",
-    "Inflacja w Polsce według szybkiego szacunku GUS spadła w listopadzie do 3,1% r/r (z 3,5%; −0,2% m/m), nieco poniżej prognoz, co osłabia argumenty za szybką podwyżką; projekcja NBP zakłada jednak ok. 4,2% w 2027 r.",
-    "EBC (17 grudnia): podwyżka stopy depozytowej o 25 pb do 2,75% jest praktycznie przesądzona (ok. 98% wyceny rynkowej, 1.12) mimo spadku inflacji HICP w listopadzie do 3,7% (bazowa 2,4%); Lane i Moulin popierają ruch, a swapy wskazują na możliwą jeszcze jedną podwyżkę do połowy 2027 r.",
-    "Dla Twojego portfela: stopa NBP bez zmian oznacza niezmienione oprocentowanie ROR/DOR, a ewentualna podwyżka w I kw. 2027 r. by je podniosła; niższa bieżąca inflacja przy wyższej prognozie na 2027 r. ma znaczenie dla przyszłych okresów COI/EDO. Zacieśnianie Fed i EBC zwykle wspiera dolara i euro (wycena akcji/ETF w USD w złotych) i podnosi rentowności, co bywa obciążeniem dla złota – po słabych danych z rynku pracy złoto odbiło jednak powyżej 3700 USD/oz (4.12)."
+    "Fed 9 grudnia podniósł stopy o 25 pb do 4,00–4,25% (jednogłośnie, 12:0); mediana projekcji członków FOMC zakłada dwie kolejne podwyżki w 2027 r. (9 osób – dwie, 8 – trzy, 1 – obniżki).",
+    "Listopadowa inflacja CPI w USA (10.12) wyniosła 3,7% r/r (−0,1% m/m), bazowa 2,9% r/r (+0,2% m/m), mimo to rynek umocnił oczekiwania na styczniową podwyżkę: CME FedWatch ok. 83% (13–14.12) wobec ok. 68% tydzień wcześniej; większość dużych banków (JPMorgan, BofA, Deutsche Bank, Barclays, UBS, Nomura) zakłada podwyżki w styczniu i marcu.",
+    "W Polsce bez nowych sygnałów od RPP po grudniowym posiedzeniu (stopa referencyjna 3,75%); ekonomiści pozostają podzieleni – Credit Agricole widzi podwyżkę o 25 pb w styczniu, ING w marcu, a PKO BP dwie obniżki w 2027 r. Kluczowe będą pełne dane o inflacji za listopad (GUS, 15.12; szybki szacunek 3,1% r/r) oraz los programu CPN.",
+    "EBC 17 grudnia (ostatnie posiedzenie Lagarde) ma podnieść stopę depozytową o 25 pb do 2,75% – oczekuje tego wszystkich 73 ekonomistów w sondażu Reutersa (7–9.12), a 38 z nich spodziewa się jeszcze jednej podwyżki, najpewniej w marcu, co zgadza się z wyceną rynkową.",
+    "Dla Twojego portfela: niezmieniona stopa NBP oznacza na razie bez zmian oprocentowanie ROR/DOR, a spodziewany na początku 2027 r. wzrost inflacji ponad 4% (po wygaśnięciu osłon) wpłynąłby na kolejne okresy COI/EDO. Zacieśnianie Fed utrzymuje dolara blisko najwyższego poziomu od 21 miesięcy, co podbija złotową wartość akcji/ETF w USD; złoto w notowaniu NBP zyskało w tygodniu ok. 1,6% (495,35 zł/g, 11.12)."
   ],
   "fed": {
-    "opis": "Grudzień: podwyżka praktycznie pewna – 95,6% na 25 pb i 4,4% na 50 pb (CME FedWatch, 5.12; 4.12 po danych z rynku pracy: 96,6% / 3,4%, wcześniej tego dnia 94,6% / 5,4%), 0% na brak zmiany. Styczeń: ok. 68% na kolejną podwyżkę o 25 pb (łącznie ≥50 pb do 27.01; 30.11: ok. 64%). Marzec: ok. 82% na co najmniej jedną dodatkową podwyżkę do 17.03 (TheStreet, 5.12), a ok. 48,5% na łącznie 50–75 pb ponad grudzień (Seoul Economic Daily, 5.12) – brak rozbicia na samo posiedzenie marcowe. Prognozy: Nomura – podwyżki w grudniu, styczniu i marcu; Macquarie – grudzień i jedna w I kw. 2027; JPMorgan Wealth Management – grudzień i być może jeszcze jedna na początku 2027; z poprzedniego tygodnia: JPMorgan, BofA, Deutsche Bank – grudzień, styczeń, marzec.",
+    "opis": "9 grudnia: podwyżka o 25 pb do 4,00–4,25% (12:0). Dot plot: mediana – dwie podwyżki po 25 pb w 2027 r. (ok. 4,6% na koniec 2027). Styczeń (27.01): CME FedWatch ok. 83% na podwyżkę o 25 pb (Investing.com, 13.12; FXStreet 14.12: 82,7%), ok. 17% bez zmian; przed CPI ok. 67–76%, tydzień temu ok. 68%. Rynki predykcyjne (Kalshi/Polymarket, 12.12): 74%. Marzec (17.03): brak konkretnej wyceny FedWatch w źródłach z ostatnich dni. Prognozy banków (Reuters, 10.12): Wells Fargo Investment Institute i Morgan Stanley – 3 podwyżki w 2027 (MS: styczeń, marzec, kwiecień; do 4,75–5,00%); BofA, Deutsche Bank, JPMorgan, Nomura, UBS, Barclays – 2 podwyżki (styczeń, marzec; do 4,50–4,75%); Macquarie, SocGen – 1 (styczeń); Goldman – podwyżka w marcu i obniżka w listopadzie; HSBC, Wells Fargo, Standard Chartered – bez zmian; Citi – podwyżka w styczniu, potem 3 obniżki.",
     "posiedzenia": [
-      { "data": "2026-12-09", "obnizka": 0, "bez_zmian": 0, "podwyzka": 1.0 },
-      { "data": "2027-01-27", "obnizka": 0, "bez_zmian": 0.32, "podwyzka": 0.68 }
+      { "data": "2027-01-27", "obnizka": 0, "bez_zmian": 0.17, "podwyzka": 0.83 }
     ],
-    "zrodlo": "CME FedWatch (wg Seoul Economic Daily 7.12 – dane z 5.12, TheStreet 5.12, TradingKey 4.12, KuCoin 4.12)"
+    "zrodlo": "CME FedWatch (wg Investing.com 13.12, FXStreet 14.12, Fox Business 9.12), Reuters – zestawienie prognoz banków (10.12)"
   },
   "rpp": {
-    "opis": "2 grudnia RPP utrzymała stopy (referencyjna 3,75%, lombardowa 4,25%, depozytowa 3,25%). Glapiński na konferencji 3.12: nastroje w Radzie pozostają jastrzębie, szanse na podwyżkę 50/50, jeśli do niej dojdzie – najpewniej w I kw. 2027; zakończenie programu obniżek VAT i akcyzy na paliwa może wypchnąć CPI poza przedział 2,5% ±1 pp, kurs złotego nie jest dla Rady istotnym punktem odniesienia. Kolejna decyzja 13 stycznia 2027.",
+    "opis": "Stopy bez zmian od 2 grudnia (referencyjna 3,75%, lombardowa 4,25%, depozytowa 3,25%). W minionym tygodniu nie znaleziono nowych wypowiedzi członków RPP ani prezesa NBP; obowiązuje przekaz Glapińskiego z 3.12 (podwyżka 50/50, jeśli – to w I kw. 2027, zależnie od cen energii i paliw po wygaśnięciu programu CPN). Rada działa w niepełnym składzie: kandydatury I. Leszczyny i M. Piątkowskiego czekają na głosowanie w Senacie (możliwe 16–18.12). Kolejna decyzja 13 stycznia 2027.",
     "posiedzenia": [
-      { "data": "2027-01-13", "oczekiwanie": "raczej bez zmian (3,75%); podwyżka możliwa w I kw. 2027 – Glapiński: 50/50" }
+      { "data": "2027-01-13", "oczekiwanie": "przeważa brak zmian (3,75%); część ekonomistów (Credit Agricole) zakłada podwyżkę o 25 pb" }
     ],
-    "fra": [
-      { "kontrakt": "FRA 3x6", "wartosc": 4.23 },
-      { "kontrakt": "FRA 6x9", "wartosc": 4.51 },
-      { "kontrakt": "FRA 9x12", "wartosc": 4.64 }
-    ],
-    "konsensus": "Po decyzji: ING (A. Antoniak) – pierwsza podwyżka o 25 pb możliwa w marcu 2027; BNP Paribas BM – jedna podwyżka o 25 pb w I kw. 2027, kluczowe najbliższe 3 miesiące (ceny gazu, prądu, ropy); PKO BP – niższe odczyty inflacji sprzyjają czekaniu, ekonomiści podzieleni; Bank BPS – ryzyko podwyżek maleje. Zestawienie Finwire (9.11): 5 z 9 banków zakłada podwyżki, mediana na połowę 2027: 3,75%. FRA: brak nowszej wyceny niż z 12.11.2026 (WIBOR 3M; stopa NBP implikowana ok. 4,10% / 4,38% / 4,51%).",
-    "zrodlo": "fxmag.pl (4.12), managerplus.pl (2.12), rankia.pl, finwire.pl (FRA 12.11, prognozy banków 9.11, CPI 30.11)"
+    "fra": [],
+    "konsensus": "Credit Agricole – podwyżka o 25 pb w styczniu 2027 (ryzyko jej braku, jeśli interwencja na rynku paliw będzie kontynuowana); ING (A. Antoniak) – najwcześniej marzec 2027; BNP Paribas – 50 pb w I kw. 2027; Pekao – 4,50% na koniec 2027; Erste – 3,75%; PKO BP – brak podwyżek, dwie obniżki po 25 pb w 2027 r. (inflacja przejściowo >4% na początku roku). Wycena rynku: wg Parkietu (1.12) kontrakty implikują stopy ok. 50 pb wyżej za rok; aktualnych wycen FRA z ostatnich 7 dni nie znaleziono (ostatnie dostępne z 12.11).",
+    "zrodlo": "money.pl (2.12), Business Insider (2.12), Parkiet (1.12), TVN24 (25.11), finwire.pl (stan 13.12)"
   },
   "ebc": {
-    "opis": "17 grudnia oczekiwana podwyżka stopy depozytowej o 25 pb do 2,75% – rynek wycenia ją w pełni (ok. 98% wg wyceny z 1.12; 28.11: ok. 84%). Inflacja HICP w listopadzie spadła do 3,7% (z 4,0%, konsensus 3,9%), bazowa do 2,4%. Lane (Die Zeit, 3.12): „rozważnie byłoby podnieść stopy na najbliższym posiedzeniu”; Moulin (6.12): kolejna podwyżka „prawdopodobnie będzie konieczna”. Krzywe terminowe wskazują na co najmniej jeszcze jedną podwyżkę w I poł. 2027. Na posiedzeniu nowe projekcje do 2029 r.",
-    "konsensus": "Sondaż Reutersa (10–12.11): 71 z 71 ekonomistów za podwyżką do 2,75%; większość widzi w tym szczyt cyklu, część – jeszcze jedną podwyżkę w I kw. 2027. Nowszego sondażu nie znaleziono.",
-    "zrodlo": "Trading and Investment News (1.12), GazeWire (3.12), investingLive (6.12), Reuters (Euronext)"
+    "opis": "17 grudnia oczekiwana podwyżka stopy depozytowej o 25 pb do 2,75% (trzecia w cyklu); to ostatnie posiedzenie Ch. Lagarde – od lutego prezesem ma zostać P. Hernández de Cos, popierający obecne „wyważone” zacieśnianie. Inflacja HICP w listopadzie 3,7% (bazowa 2,4%); dane finalne 17.12. Rynek wycenia kolejną podwyżkę do 3,00% w marcu 2027. Na posiedzeniu nowe projekcje.",
+    "konsensus": "Sondaż Reutersa (7–9.12): 73 z 73 ekonomistów – podwyżka do 2,75%; 38 z 73 – jeszcze jedna podwyżka w I kw. 2027 (najpewniej marzec, do 3,00%), 34 – koniec cyklu w grudniu. Prognoza inflacji: 3,8% w bieżącym i następnym kwartale, 2,9% średnio w 2027.",
+    "zrodlo": "Reuters (Investing.com, 9.12), The Bay Area Brief (11.12), Admiral Markets (aktual. 2.12)"
   },
   "zrodla": [
-    { "tytul": "Seoul Economic Daily – FedWatch 5.12: grudzień, styczeń, marzec", "url": "https://en.sedaily.com/world/2026/12/07/fed-seen-raising-rates-again-with-three-hikes-possible-by" },
-    { "tytul": "TheStreet – raport z rynku pracy a ścieżka Fed w 2027", "url": "https://www.thestreet.com/fed/december-fed-rate-hike-2027-forecast-november-jobs" },
-    { "tytul": "TradingKey – zapowiedź FOMC po danych NFP, złoto", "url": "https://www.tradingkey.com/analysis/commodities/metal/262335505-us-december-fomc-preview-weak-payrolls-fed-hike-expectations-gold-tradingkey" },
-    { "tytul": "KuCoin – FedWatch 4.12", "url": "https://www.kucoin.com/news/flash/traders-predict-94-6-chance-of-25-basis-point-fed-rate-hike-on-december-9" },
-    { "tytul": "Yahoo Finance/Reuters – słaby raport z rynku pracy komplikuje rachunek Fed", "url": "https://finance.yahoo.com/economy/policy/articles/soft-november-jobs-report-complicates-141350372.html" },
-    { "tytul": "BLS – Employment Situation Summary (listopad 2026)", "url": "https://www.bls.gov/news.release/empsit.nr0.htm" },
-    { "tytul": "FXMAG – Glapiński: podwyżka 50/50, zależy od cen energii", "url": "https://fxmag.pl/gospodarka/los-kredytobiorcow-i-stop-procentowych-w-2027-r-zalezy-od-cen-paliw-gazu-i-pradu-rpp-gotowa-na-podwyzki" },
-    { "tytul": "ManagerPlus – RPP utrzymała stopy, komentarze analityków", "url": "https://managerplus.pl/rpp-utrzymala-stopy-procentowe-poziomie-375" },
-    { "tytul": "Rankia – decyzja RPP w grudniu 2026", "url": "https://rankia.pl/decyzja-rpp-w-grudniu-2026-stopy-375-podwyzka-to-61-zl-do-raty/" },
-    { "tytul": "Finwire – szybki szacunek inflacji za listopad 2026", "url": "https://finwire.pl/artykuly/inflacja-listopad-2026-szybki-szacunek-gus" },
+    { "tytul": "Fox Business – Fed podnosi stopy 9 grudnia, dot plot, FedWatch", "url": "https://www.foxbusiness.com/economy/federal-reserve-interest-rate-decision-december-9-2026" },
+    { "tytul": "StockAnalysis – inflacja CPI USA za listopad 2026", "url": "https://stockanalysis.com/news/cpi-inflation-november-2026/" },
+    { "tytul": "Investing.com – dolar przy 21-mies. szczycie, FedWatch 83% na styczeń (13.12)", "url": "https://investing.com/news/forex-news/asia-fx-muted-as-dollar-holds-near-21mth-high-ahead-of-cbankpacked-week-5084273" },
+    { "tytul": "FXStreet – FedWatch 82,7% na podwyżkę w styczniu (14.12)", "url": "https://fxstreet.com/news/indian-rupee-drops-slightly-against-us-dollar-ahead-of-indias-cpi-data-202612140531" },
+    { "tytul": "Bitcoin World – szanse na styczniową podwyżkę po CPI (11.12)", "url": "https://bitcoinworld.co.in/fed-january-hike-november-cpi/" },
+    { "tytul": "Unusual Whales – Kalshi/Polymarket 74% na styczeń (12.12)", "url": "https://unusualwhales.com/news/fed-january-hike-odds-rise-2026-12-12" },
+    { "tytul": "Reuters (Investing.com) – prognozy banków dla Fed na 2027", "url": "https://www.investing.com/news/economy-news/factboxwall-st-brokerages-expect-fed-to-raise-rates-in-2027-as-inflation-persists-5078747" },
+    { "tytul": "Reuters (Investing.com) – sondaż: EBC podniesie stopy 17.12 i ponownie w I kw.", "url": "https://www.investing.com/news/economy-news/ecb-to-hike-rates-on-december-17-and-again-next-quarter-economists-say-reuters-poll-5076229" },
+    { "tytul": "The Bay Area Brief – zapowiedź posiedzenia EBC 17.12", "url": "https://thebayareabrief.com/articles/ecb-december-17-2026-rate-hike-2-75-percent-third-increase-lagarde-last-meeting-hernandez-de-cos" },
+    { "tytul": "Admiral Markets – EBC grudzień 2026, zapowiedź", "url": "https://admiralmarkets.com/analytics/traders-blog/ecb-rate-decision-december-2026-preview" },
+    { "tytul": "Money.pl – RPP nie zmieniła stóp, prognozy ING i Credit Agricole", "url": "https://www.money.pl/banki/ostatni-taki-odczyt-w-2026-rpp-nie-tknela-stop-7357254471493728a.html" },
+    { "tytul": "Business Insider – PKO BP: dwie obniżki w 2027", "url": "https://businessinsider.com.pl/finanse/obnizki-stop-procentowych-na-horyzoncie-jest-nowa-prognoza/f5pwymy" },
+    { "tytul": "Parkiet – RPP w niepełnym składzie, spór o podwyżki", "url": "https://www.parkiet.com/gospodarka-krajowa/art45569301-okrojona-rpp-zdecyduje-o-stopach-procentowych-na-jakiej-decyzji-sie-skonczy" },
+    { "tytul": "TVN24 – kandydaci do RPP w Senacie", "url": "https://tvn24.pl/biznes/z-kraju/nowi-czlonkowie-rpp-senat-potwierdza-dwie-kandydatury-st9356636" },
     { "tytul": "Finwire – prognozy stóp banków i FRA", "url": "https://finwire.pl/prognoza-stop-procentowych" },
-    { "tytul": "Trading and Investment News – HICP 3,7%, wycena podwyżki EBC", "url": "https://www.tradingandinvestmentnews.co.uk/ecb-rate-hike-december-still-likely/" },
-    { "tytul": "GazeWire – rentowności w strefie euro, Lane o podwyżce", "url": "https://gazewire.com/economy/macroeconomics/eurozone-bond-yields-hold-near-two-week-highs-as-ecb-december-hike-expectations-solidify" },
-    { "tytul": "investingLive – Moulin: podwyżka w grudniu prawdopodobnie konieczna", "url": "https://investinglive.com/central-banks/ecb-hike-probably-necessary-in-december-with-inflation-at-3-7-says-moulin/" },
-    { "tytul": "Reuters (Euronext) – sondaż o EBC", "url": "https://live.euronext.com/en/financial-news/ecb-set-last-rate-hike-december-inflation-risks-keep-door-open-one-more-reuters-poll" },
-    { "tytul": "EBC – harmonogram posiedzeń 2027–2028", "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html" }
+    { "tytul": "Finwire – cena złota 11 grudnia 2026 (NBP)", "url": "https://finwire.pl/artykuly/cena-zlota-11-grudnia-2026-zysk-tygodnia-jeden-wtorek" }
   ]
 }
