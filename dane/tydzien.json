@@ -1,55 +1,107 @@
 {
-  "data": "2026-12-21",
+  "data": "2026-12-28",
   "komentarz": [
-    "Rynek jeszcze mocniej obstawia styczniową podwyżkę Fed: CME FedWatch pokazuje 83,8% szans na +25 pb 27 stycznia (20–21.12) wobec ok. 80–83% tydzień wcześniej, a do marca rynek wycenia łącznie +50 pb z prawdopodobieństwem 58%; Goldman Sachs po wypowiedzi J. Williamsa (NY Fed) przeniósł spodziewaną podwyżkę z marca na styczeń.",
-    "EBC 17 grudnia, zgodnie z oczekiwaniami, podniósł stopę depozytową o 25 pb do 2,75% (od 23.12), bez zapowiedzi kolejnych ruchów; nowe projekcje zakładają inflację 3,1% w 2027 r. (bazowa 2,8%), a rynek przed decyzją wyceniał ok. 70% szans na kolejną podwyżkę w marcu.",
-    "W Polsce inflacja CPI za listopad potwierdzona na 3,1% r/r (GUS, 15.12), ale bazowa wzrosła do 3,2% z 2,9% (NBP, 16.12); Senat 17.12 uzupełnił RPP o I. Leszczynę i M. Piątkowskiego.",
-    "Kontrakty FRA (15.12: 3x6 3,99%, 6x9 4,08%, 9x12 4,12%) wyceniają w ciągu roku ok. 25–35 pb podwyżek ponad obecne 3,75%, natomiast ekonomiści są podzieleni – od podwyżki w styczniu (Credit Agricole), przez I kw. 2027 (Pekao, BNP Paribas, ING – marzec), po brak zmian lub obniżki (mBank, Millennium, PKO BP, BOŚ).",
-    "Kluczowe dla RPP (13.01) będzie przedłużenie programu CPN – wg nieoficjalnych doniesień Polsatu rząd ma je ogłosić 22.12, co osłabiłoby argument za styczniową podwyżką.",
-    "Dla portfela: oprocentowanie ROR/DOR pozostaje na razie związane ze stopą 3,75%, a ewentualna podwyżka w I kw. 2027 podniosłaby je w kolejnych okresach; COI/EDO zależą od inflacji, która wg NBP ma na początku 2027 r. przejściowo wzrosnąć, a perspektywa dalszych podwyżek Fed sprzyja silniejszemu dolarowi (wycena akcji/ETF w USD w złotych) i podnosi koszt alternatywny trzymania złota."
+    "Oczekiwania na styczniową podwyżkę Fed nieco wzrosły: CME FedWatch pokazuje 85% szans na +25 pb 27 stycznia (23.12 i 28.12) wobec 83,8% tydzień wcześniej, a łączne +50 pb do marca wycenia z prawdopodobieństwem 62,6% (z 58,1%).",
+    "Dane PCE za listopad (23.12) potwierdziły uporczywą inflację w USA: ogólna 3,8% r/r, bazowa 3,4% r/r (najwyżej od trzech lat, zgodnie z prognozą); 30 grudnia Fed opublikuje protokół z grudniowego posiedzenia.",
+    "W EBC po grudniowej podwyżce do 2,75% rynek nie oczekuje ruchu już 4 lutego (Polymarket 28.12: ok. 94% bez zmian), a jeszcze jedna podwyżka w 2027 r. jest wyceniana raczej na marzec lub później.",
+    "W Polsce tydzień przyniósł niewiele nowego: RPP nie obradowała, FRA (ostatni odczyt 15.12) nadal wyceniają ok. 25–35 pb podwyżek w ciągu roku, a ekonomiści pozostają podzieleni przed decyzją 13 stycznia.",
+    "Rząd nie podjął 22.12 decyzji o przedłużeniu programu CPN – ma ją ogłosić 29 grudnia; bez CPN ceny paliw mogłyby wzrosnąć o ok. 1,2–1,3 zł/l, co podbiłoby inflację i wzmocniło argumenty za podwyżką, a 31.12 GUS poda szybki szacunek CPI za grudzień.",
+    "Dla portfela: oprocentowanie ROR/DOR pozostaje związane ze stopą NBP 3,75% i wzrosłoby tylko przy podwyżce, COI/EDO zależą od inflacji, której ścieżkę w I kw. 2027 współkształtuje decyzja o CPN, a utrzymujące się oczekiwania podwyżek Fed sprzyjają mocniejszemu dolarowi (wycena akcji/ETF w USD w złotych) i podnoszą koszt alternatywny trzymania złota."
   ],
   "fed": {
-    "opis": "Stopy 4,00–4,25% po podwyżce z 9 grudnia (12:0); dot plot – mediana ok. 4,6% na koniec 2027 (dwie kolejne podwyżki). Styczeń (27.01): CME FedWatch 83,8% na +25 pb, 16,2% bez zmian (Phemex, 21.12, 00:17 UTC); 15.12 – 80,4%, 16.12 (Reuters) – 82%. Rynki predykcyjne (18–19.12): Kalshi ok. 81%, Polymarket 82,5%. Marzec (17.03): FedWatch podaje wartości łączne – 5,0% bez zmian względem obecnego poziomu, 37,0% łącznie +25 pb, 58,1% łącznie +50 pb; prawdopodobieństwa dla samego posiedzenia marcowego (ok. 69% podwyżka / 31% bez zmian) wyliczono z tych wycen łącznych i styczniowej. Ruchów o 50 pb na jednym posiedzeniu rynek praktycznie nie wycenia (Kalshi: 2% na większą podwyżkę w styczniu). Banki: Goldman Sachs (15.12) – ostatnia podwyżka cyklu w styczniu zamiast w marcu; większość banków nadal zakłada podwyżki do marca, Morgan Stanley – do kwietnia. J. Williams (NY Fed): inflacja „uporczywie zbyt wysoka”, powrót do 2% dopiero w 2029. W tym tygodniu (23.12) dane PCE za listopad – prognoza bazowej 3,2–3,3% r/r.",
+    "opis": "Stopy 4,00–4,25% po podwyżce z 9 grudnia. Styczeń (26–27.01): CME FedWatch 85% na +25 pb (do 4,25–4,50%), 15% bez zmian (Fox Business 23.12; HK MoneyClub 28.12); tydzień wcześniej 83,8%, 16.12 – 80,4%. Marzec (17.03): FedWatch podaje tylko wycenę łączną – 62,6% szans na łącznie +50 pb do marca (28.12; 21.12 – 58,1%); wartości dla samego posiedzenia marcowego nie znaleziono w źródłach, dlatego nie są podane w tabeli. Ruchów o 50 pb na jednym posiedzeniu rynek praktycznie nie wycenia. Rynek wycenia ok. 55 pb podwyżek do końca 2027 r. (investingLive, ok. 18.12). Dane: PCE za listopad (23.12) – ogólna 3,8% r/r (prognoza 3,7%), bazowa 3,4% r/r i 0,2% m/m (zgodnie z prognozą, najwyżej od 3 lat). Banki (zestawienie HK MoneyClub, 28.12): Morgan Stanley – podwyżki w styczniu, marcu i kwietniu (4,75–5,00% na koniec 2027); JPMorgan, BofA, Deutsche Bank, UBS, Barclays, Nomura – styczeń i marzec (4,50–4,75%); Macquarie, Société Générale – tylko styczeń (4,25–4,50%); Goldman Sachs – styczeń, potem obniżka w listopadzie (4,00–4,25%); Citi – styczeń, potem trzy obniżki (3,50–3,75%); Standard Chartered – bez zmian. Protokół z grudniowego FOMC – 30.12.",
     "posiedzenia": [
-      { "data": "2027-01-27", "obnizka": 0, "bez_zmian": 0.162, "podwyzka": 0.838 },
-      { "data": "2027-03-17", "obnizka": 0, "bez_zmian": 0.31, "podwyzka": 0.69 }
+      {
+        "data": "2027-01-27",
+        "obnizka": 0,
+        "bez_zmian": 0.15,
+        "podwyzka": 0.85
+      }
     ],
-    "zrodlo": "CME FedWatch (wg Phemex 21.12, Gate 15.12, Reuters 16.12), Kalshi/Polymarket (bsc.news 19.12), Reuters – Goldman Sachs i Williams (16.12)"
+    "zrodlo": "CME FedWatch (wg Fox Business 23.12 i HK MoneyClub 28.12), investingLive (ok. 18.12), Fox Business – PCE (23.12), HK MoneyClub – prognozy banków (28.12)"
   },
   "rpp": {
-    "opis": "Stopy bez zmian (referencyjna 3,75%). W minionym tygodniu RPP nie obradowała; 17.12 Senat powołał do Rady I. Leszczynę (64 głosy za) i M. Piątkowskiego (73 za) w miejsce L. Koteckiego i P. Litwiniuka. Inflacja CPI za listopad 3,1% r/r (GUS, 15.12), bazowa 3,2% (z 2,9%, NBP 16.12). Wcześniejsze sygnały: G. Masłowska (10.12) – podwyżka o 25 pb w I kw. 2027 „bardzo prawdopodobna”, możliwa już w styczniu, jako dostosowanie, nie początek cyklu; prezes Glapiński ocenia szanse na podwyżkę na ok. 50/50 (zależnie od cen energii i paliw); I. Dąbrowski przeciw podwyżce. Kluczowa niewiadoma – przedłużenie programu CPN (wg Polsatu decyzja rządu 22.12). Kolejna decyzja 13 stycznia 2027.",
+    "opis": "Stopy bez zmian (referencyjna 3,75%); w minionym tygodniu RPP nie obradowała i nie znaleziono nowych istotnych wypowiedzi członków Rady ani prezesa NBP. Wcześniejsze sygnały: G. Masłowska (10.12) – podwyżka o 25 pb w I kw. 2027 „bardzo prawdopodobna”, możliwa już w styczniu; prezes Glapiński – szanse na podwyżkę ok. 50/50, zależnie od cen energii i paliw. Od stycznia Radę uzupełniają I. Leszczyna i M. Piątkowski. Kluczowa niewiadoma – program CPN: rząd nie podjął decyzji 22.12, minister M. Motyka zapowiada ją na 29.12 (nieoficjalnie przedłużenie na I kw. 2027); bez CPN ceny paliw mogłyby wzrosnąć o ok. 1,20–1,30 zł/l (rp.pl, 28.12). Szybki szacunek CPI za grudzień – 31.12 (listopad 3,1%, bazowa 3,2%); nowcast Finwire (27.12) – ok. 2,9% r/r. Decyzja RPP 13 stycznia 2027 (posiedzenie 12–13.01).",
     "posiedzenia": [
-      { "data": "2027-01-13", "oczekiwanie": "przeważa brak zmian (3,75%), ale realne ryzyko podwyżki o 25 pb (Credit Agricole, część RPP); FRA 3x6 3,99% (15.12)" }
+      {
+        "data": "2027-01-13",
+        "oczekiwanie": "przeważa brak zmian (3,75%), realne ryzyko podwyżki o 25 pb (Credit Agricole, część RPP); wiele zależy od decyzji o CPN (29.12) i szybkiego szacunku CPI (31.12); FRA 3x6 3,99% (15.12)"
+      }
     ],
     "fra": [
-      { "kontrakt": "FRA 3x6 (15.12)", "wartosc": 3.99 },
-      { "kontrakt": "FRA 6x9 (15.12)", "wartosc": 4.08 },
-      { "kontrakt": "FRA 9x12 (15.12)", "wartosc": 4.12 }
+      {
+        "kontrakt": "FRA 1x4 (15.12)",
+        "wartosc": 3.92
+      },
+      {
+        "kontrakt": "FRA 3x6 (15.12)",
+        "wartosc": 3.99
+      },
+      {
+        "kontrakt": "FRA 6x9 (15.12)",
+        "wartosc": 4.08
+      },
+      {
+        "kontrakt": "FRA 9x12 (15.12)",
+        "wartosc": 4.12
+      }
     ],
-    "konsensus": "Prognozy banków z 2–15.12 (zestawienie finwire, 20.12): Credit Agricole – 4,00% w styczniu 2027, potem obniżki do 3,50% w IV kw. (rośnie ryzyko braku podwyżki); ING – 4,00% najwcześniej w marcu, możliwa druga w II kw.; Pekao – pierwsza podwyżka w I kw., 4,25% na koniec 2027; BNP Paribas – jedna podwyżka w I kw. do 4,00%; mBank, Millennium, Erste – 3,75% do końca 2027; BOŚ – obniżka do 3,50% w IV kw.; PKO BP – dwie obniżki w II poł. 2027 do 3,25%.",
-    "zrodlo": "finwire.pl (prognozy i FRA, stan 20.12), finwire.pl/GUS (15.12), money.pl (16.12), Business Insider (17.12), ceo.com.pl (12.12), newsmaxpolska.pl/Polsat (20.12)"
+    "konsensus": "Bez nowych prognoz w minionym tygodniu (zestawienie finwire, stan 26.12, prognozy z 2–15.12): Credit Agricole – 4,00% w styczniu 2027, potem obniżki do 3,50% w IV kw.; ING – 4,00% najwcześniej w marcu; Pekao – podwyżka w I kw., 4,25% na koniec 2027; BNP Paribas – jedna podwyżka w I kw. do 4,00%; mBank, Millennium, Erste – 3,75% do końca 2027; BOŚ – obniżka do 3,50% w IV kw.; PKO BP – dwie obniżki w II poł. 2027 do 3,25%.",
+    "zrodlo": "finwire.pl (prognozy i FRA, stan 26.12; nowcast 27.12), rp.pl (CPN, 23–28.12), strefainwestorow.pl (10.12)"
   },
   "ebc": {
-    "opis": "17 grudnia: podwyżka o 25 pb – depozytowa 2,75%, refinansowa 2,90%, kredytu w banku centralnym 3,15% (od 23.12); trzecia podwyżka w 2026 r., ostatnie posiedzenie Ch. Lagarde. Brak zapowiedzi ścieżki stóp – decyzje „z posiedzenia na posiedzenie”. Projekcje: inflacja 3,1% w 2026 i 2027, 2,3% w 2028, 2,0% w 2029; bazowa 2,8% w 2027. Lagarde nie sygnalizowała końca cyklu (efekty drugiej rundy, słabsze euro, negocjacje płacowe). Kolejne posiedzenie 3–4 lutego 2027.",
-    "konsensus": "Przed decyzją (Reuters, 17.12) rynek wyceniał ok. 70% szans na kolejną podwyżkę w marcu i szczyt stopy depozytowej ok. 2,97% w lipcu 2027; po decyzji (XTB, 17.12) rynek nadal w pełni wycenia jeszcze jedną podwyżkę w 2027 r., choć część analityków (XTB) zakłada koniec cyklu. Sondaż Reutersa sprzed posiedzenia (7–9.12): 38 z 73 ekonomistów spodziewało się jeszcze jednej podwyżki w I kw. 2027.",
-    "zrodlo": "EBC – komunikat 17.12, finwire.pl (17.12), XTB (17.12), Reuters (WHTC, 17.12)"
+    "opis": "Stopa depozytowa 2,75% (refinansowa 2,90%) po podwyżce z 17 grudnia; decyzje „z posiedzenia na posiedzenie”. Po decyzji (18.12) członkowie Rady Prezesów sygnalizowali otwartość na kolejną podwyżkę: P. Kažimír nie widzi powodu, by kwestionować wycenę podwyżki w I poł. 2027, M. Kocher – model wskazuje jeszcze jedną podwyżkę w 2027, J. Nagel – inflacja wysoka dłużej, niż sądzono; O. Rehn – grudniowa podwyżka była zapobiegawcza, za wcześnie na przesądzanie kolejnych. Wg źródeł Reutersa większość członków widzi możliwość podwyżki najwcześniej w marcu, jeśli dane potwierdzą projekcje. W minionym tygodniu nie było nowych istotnych danych ze strefy euro. Kolejne posiedzenie 3–4 lutego 2027.",
+    "konsensus": "Rynek: na 4 lutego ok. 94% bez zmian i ok. 6–7% na +25 pb (Polymarket, odczyt 28.12); ok. 79% bez zmian na najbliższym posiedzeniu i ok. 26–28 pb podwyżek do końca 2027 (investingLive, ok. 18.12). Sondaż Reutersa (7–9.12): 38 z 73 ekonomistów oczekiwało jeszcze jednej podwyżki do 3,00% w I kw. 2027 (do marca). Nowszego sondażu nie znaleziono.",
+    "zrodlo": "investingLive (18.12), Polymarket (28.12), Reuters/US News (9.12), FinScans (9.12)"
   },
   "zrodla": [
-    { "tytul": "Phemex – FedWatch: 83,8% na podwyżkę w styczniu (21.12)", "url": "https://phemex.com/news/article/fedwatch-shows-838-probability-of-25basispoint-rate-hike-in-january-107142" },
-    { "tytul": "Gate – FedWatch 80,4% na styczeń, wyceny na marzec (15.12)", "url": "https://www.gate.com/news/detail/fed-rate-hike-probability-hits-804-for-january-2027-cme-data-shows-26299899" },
-    { "tytul": "Cryptonews/bsc.news – Kalshi i Polymarket o styczniowej podwyżce (19.12)", "url": "https://cryptonews.net/news/finance/33922586/" },
-    { "tytul": "Reuters (SRN News) – Goldman przesuwa podwyżkę Fed na styczeń po słowach Williamsa (16.12)", "url": "https://srnnews.com/goldman-sachs-shifts-fed-rate-hike-forecast-to-january-after-williams-remarks/" },
-    { "tytul": "FX Broker Trust – zapowiedź danych PCE za listopad (21.12)", "url": "https://www.fxbrokertrust.com/insights/us-november-pce-report-due-wednesday-as-core-inflation-forecasts-diverge" },
-    { "tytul": "EBC – decyzje w sprawie polityki pieniężnej (17.12.2026)", "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.pl.html" },
-    { "tytul": "Finwire – EBC po raz trzeci w 2026 r. podniósł stopy", "url": "https://finwire.pl/artykuly/ebc-trzecia-podwyzka-2026-depozytowa-2-75-bez-zapowiedzi-kolejnych" },
-    { "tytul": "XTB – Ostatnia podwyżka w cyklu? Komentarz po posiedzeniu EBC (17.12)", "url": "https://www.xtb.com/pl/analizy-rynkowe/wiadomosci-rynkowe/ostatnia-podwyzka-w-cyklu-komentarz-po-posiedzeniu-ebc" },
-    { "tytul": "Reuters (WHTC) – rynek wycenia dwie podwyżki EBC do marca (17.12)", "url": "https://whtc.com/2026/12/17/markets-price-in-two-ecb-hikes-by-march-easing-after-summer/" },
-    { "tytul": "Finwire – inflacja w listopadzie 3,1% (dane finalne GUS, 15.12)", "url": "https://finwire.pl/artykuly/inflacja-listopad-2026-odczyt-finalny-gus" },
-    { "tytul": "Money.pl – inflacja bazowa w listopadzie przyspieszyła (16.12)", "url": "https://www.money.pl/finanse/inflacja-bazowa-w-polsce-przyspieszyla-nowe-dane-za-listopad-7362267231160512a.html" },
-    { "tytul": "Finwire – prognozy stóp NBP banków i kwotowania FRA (stan 20.12)", "url": "https://finwire.pl/prognoza-stop-procentowych" },
-    { "tytul": "Business Insider – Senat powołał Leszczynę i Piątkowskiego do RPP (17.12)", "url": "https://businessinsider.com.pl/gospodarka/senat-powolal-czlonkow-rpp/37gy6x0" },
-    { "tytul": "CEO.com.pl – Masłowska (RPP): podwyżka w I kw. 2027 bardzo prawdopodobna (12.12)", "url": "https://ceo.com.pl/podwyzka-stop-procentowych-styczen-2027-rpp-maslowska-49520" },
-    { "tytul": "Newsmax Polska – Polsat: rząd przedłuży program CPN (20.12)", "url": "https://newsmaxpolska.pl/gospodarka/aktualnosci/88710/rzad-przedluzy-program-cpn-nizsze-ceny-paliw-rowniez-po-nowym-roku/news" },
-    { "tytul": "Motoguru – przedłużenie CPN, niższa akcyza możliwa do końca marca 2027 (16.12)", "url": "https://motoguru.pl/na-czasie/przedluzenie-cpn-nizsza-akcyza-mozliwa-do-konca-marca-2027-r/" }
+    {
+      "tytul": "Fox Business – listopadowe PCE i FedWatch 85% na styczeń (23.12)",
+      "url": "https://www.foxbusiness.com/economy/november-2026-pce-inflation-report"
+    },
+    {
+      "tytul": "CEO Economy – szanse styczniowej podwyżki Fed rosną do 85–88% (23.12)",
+      "url": "https://ceoeconomy.com/article/fed-rate-hike-odds-for-january-surge-to-85-88-after-hot-inflation-stro"
+    },
+    {
+      "tytul": "HK MoneyClub – FedWatch na styczeń/marzec i prognozy 15 banków (28.12)",
+      "url": "https://www.hkmoneyclub.com/en/2026/12/28/what-signals-will-fed-minutes-send-as-markets-bet-on-consecutive-rate-hikes-in-1q-2027/"
+    },
+    {
+      "tytul": "investingLive – zmiana oczekiwań wobec stóp po decyzjach banków centralnych (ok. 18.12)",
+      "url": "https://investinglive.com/central-banks/how-have-interest-rate-expectations-changed-after-this-week-s-events-12/"
+    },
+    {
+      "tytul": "investingLive – członkowie EBC nie wykluczają kolejnej podwyżki (18.12)",
+      "url": "https://investinglive.com/news/ecb-policymakers-keep-another-rate-hike-on-the-table-as-inflation-concerns-persist-but-data-will-have-the-final-say/"
+    },
+    {
+      "tytul": "Polymarket – decyzja EBC w lutym 2027",
+      "url": "https://polymarket.com/pl/event/ecb-interest-rates-february-2027"
+    },
+    {
+      "tytul": "US News/Reuters – sondaż: EBC podniesie stopy 17.12 i ponownie w I kw. (9.12)",
+      "url": "https://money.usnews.com/investing/news/articles/2026-12-09/ecb-to-hike-rates-on-december-17-and-again-next-quarter-economists-say-reuters-poll"
+    },
+    {
+      "tytul": "FinScans – 38 ekonomistów prognozuje 3,00% do marca (9.12)",
+      "url": "https://finscans.com/news/2026/12/09/ecb-expected-to-hike-rates-to-275-as-38-economists-forecast"
+    },
+    {
+      "tytul": "Finwire – prognozy stóp NBP banków i kwotowania FRA (stan 26.12)",
+      "url": "https://finwire.pl/prognoza-stop-procentowych"
+    },
+    {
+      "tytul": "Finwire – nowcast inflacji za grudzień 2026 (27.12)",
+      "url": "https://finwire.pl/nowcast"
+    },
+    {
+      "tytul": "Rzeczpospolita – decyzja o CPN 29 grudnia, możliwy skok cen paliw (23–28.12)",
+      "url": "https://energia.rp.pl/paliwa/art45679151-benzyna-moze-zdrozec-z-dnia-na-dzien-do-ponad-7-zlotych-rzad-wciaz-nie-podjal-decyzji"
+    },
+    {
+      "tytul": "Strefa Inwestorów – podwyżka o 25 pb w I kw. 2027 bardzo prawdopodobna (10.12)",
+      "url": "https://strefainwestorow.pl/wiadomosci/20261210/podwyzka-stop-o-25-pb-w-i-kw-2027-r-bardzo-prawdopodobna-nawet-w-styczniu-rpp"
+    }
   ]
 }
